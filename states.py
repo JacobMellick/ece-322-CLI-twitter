@@ -1,4 +1,4 @@
-import models
+import models.User as User
 
 def login():
     '''
