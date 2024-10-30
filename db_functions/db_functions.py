@@ -37,6 +37,7 @@ def search_for_tweets(hashtags, keywords, offset):
     For keyword searches, the keyword must appear in the tweet text
     Output: List of tweet ids
     '''
+    pass
 
 def get_tweets(usr, offset):
     '''
@@ -46,6 +47,7 @@ def get_tweets(usr, offset):
     Return maximum five tweet ids, sorted in descending order
     Tweets should either be tweets posted by users usr follows or retweets by users usr follows
     '''
+    pass
 
-    
+
 
