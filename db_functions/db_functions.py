@@ -1,0 +1,51 @@
+from exceptions import custom_exception
+from datetime import datetime
+import sqlite3
+
+def get_user(usr, pwd):
+    '''
+    usr = usr in users table
+    pwd = pwd in users table
+    Verifies that user exists in database and password is correct
+    If usr is not in db raise CustomError(404, "User not found")
+    If password is not correct raise CustomError(401, "Incorrect password")
+    '''
+    pass
+
+def get_tweet(tweet_id):
+    '''
+    tweet_id = tid in tweets table
+    Note: Use datetime
+    Output: Dict containing: 
+    1. tweet writer's id (writer): str
+    2. tweet writer's name (name): str
+    3. tweet text (text): str
+    4. tweet date (tdate): datetime
+    5. number of replies to the tweet (num_replies): int
+    6. number of times the tweet has been retweeted (num_retweets): int
+    '''
+    pass
+
+def search_for_tweets(hashtags, keywords, offset):
+    '''
+    hashtags = list of hashtags to search (Can be empty)
+    keywords = list of keywords to search (Can be empty)
+    offset = offset value (If offset is 0, return top five most recent, if offset is 1, return the 6th to 10th most recent,
+    if offset is 2, return the 11th to 15th most recent, etc)
+    Return maximum five tweet ids containing a given hashtag or keyword, sorted in descending order
+    For hashtag searches, the word must be mentioned by the tweet in the hashtag_mentions table
+    For keyword searches, the keyword must appear in the tweet text
+    Output: List of tweet ids
+    '''
+
+def get_tweets(usr, offset):
+    '''
+    usr = usr from users table
+    offset = offset value (If offset is 0, return top five most recent, if offset is 1, return the 6th to 10th most recent,
+    if offset is 2, return the 11th to 15th most recent, etc)
+    Return maximum five tweet ids, sorted in descending order
+    Tweets should either be tweets posted by users usr follows or retweets by users usr follows
+    '''
+
+    
+
