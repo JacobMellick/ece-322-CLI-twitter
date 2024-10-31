@@ -12,3 +12,9 @@ class User():
         Returns the user's name (not their user id)
         '''
         return self.__name
+
+    def get_id(self):
+        '''
+        Returns the user's id
+        '''
+        return self.__uid
