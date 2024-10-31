@@ -1,0 +1,124 @@
+from exceptions.custom_exception import CustomError
+from models.Tweet import Tweet
+from models.User import User
+from datetime import datetime
+import sqlite3
+import sys
+
+
+def auth_user(usr, pwd):
+    '''
+    usr = usr in users table
+    pwd = pwd in users table
+    Verifies that user exists in database and password is correct
+    If usr is not in db raise CustomError(404, "User not found")
+    If password is not correct raise CustomError(401, "Incorrect password")
+    Return User object containing name and uid
+    '''
+    # Connect to the database
+    try:
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        # Query to find user by username
+        cursor.execute(
+            "SELECT usr, name, email, phone, pwd FROM users WHERE usr = ?", (usr,))
+        result = cursor.fetchone()
+
+        # If no user is found, raise an error
+        if result is None:
+            raise CustomError(404, "User not found")
+
+        # Extract user details from the query result
+        usr, name, email, phone, stored_pwd = result
+
+        # Check if the provided password matches
+        if stored_pwd != pwd:
+            raise CustomError(401, "Incorrect password")
+
+        # Create and return a User object
+        user = User(usr, name)
+        return user
+
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+        raise CustomError(500, "Internal database error")
+
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
+
+
+def get_user(uid):
+    '''
+    uid = user id we want to get information for
+    This function returns a complete representation of the user as per the schema in models/User.py
+    Output: A complete user object containing:
+    - uid: the user's ID
+    - name: the user's name
+    - num_tweets: the number of tweets the user has made (Hint: use get_num_tweets)
+    - num_followers: the number of users the user is followed by (Hint: use get_num_followers)
+    - num_following: the number of users the user follows (Hint: use get_num_following)
+    - recent_tweets: a List of the user's three most recent tweets in order from latest to oldest (Hint, use get_recent_tweets)
+    '''
+    pass
+
+
+def create_user(name, email, phone, pwd):
+    '''
+    name = User's name
+    email = User's email
+    phone = User's phone number
+    pwd = User's password
+    Insert user into db and get user ID
+    If insert is successful, return User object
+    If not, raise CustomError(400, "Unable to create user")
+    '''
+    pass
+
+
+def get_followers(usr):
+    '''
+    usr = user id of user we want to get followers for
+    Output: List of User objects
+    '''
+    pass
+
+
+def get_num_followers(usr):
+    '''
+    usr = user id of user we want to get the number of followers of
+    Output: int (count of user followers)
+    Can use get_followers() then return the length of the output
+    '''
+    pass
+
+
+def get_num_following(usr):
+    '''
+    usr = user id of the user we want to get the number of followings of
+    Get the number of users the given user follows
+    Output: int (count of followed accounts)
+    '''
+
+
+def search_users(keyword, offset):
+    '''
+    keyword = search term
+    offset = offset value (If offset is 0, return top five users with shortest names,
+    if offset is 1, return 6-10, etc)
+    Output: List of User objects
+    Return maximum five Users
+    '''
+    pass
+
+
+def follow_user(uid, follow_id):
+    '''
+    '''
+    pass
