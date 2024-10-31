@@ -1,6 +1,8 @@
 from exceptions.custom_exception import CustomError
+from models.Tweet import Tweet
 from datetime import datetime
 import sqlite3
+
 
 def get_user(usr, pwd):
     '''
@@ -12,6 +14,14 @@ def get_user(usr, pwd):
     Return User object
     '''
     pass
+
+
+def get_user_detailed(uid):
+    '''
+    uid = user id
+
+    '''
+
 
 def create_user(name, email, phone, pwd):
     '''
@@ -25,11 +35,12 @@ def create_user(name, email, phone, pwd):
     '''
     pass
 
+
 def get_tweet(tweet_id):
     '''
     tweet_id = tid in tweets table
     Note: Use datetime
-    Output: Dict containing: 
+    Output: Tweet object containing: 
     1. tweet writer's id (writer): str
     2. tweet writer's name (name): str
     3. tweet text (text): str
@@ -39,7 +50,35 @@ def get_tweet(tweet_id):
     '''
     pass
 
-def search_for_tweets(hashtags, keywords, offset):
+
+def get_recent_tweets(usr, offset):
+    '''
+    usr = user id of tweet writer
+    Note: use datetime
+    Output: List of user's three most recent tweets (Tweet objects)
+    '''
+    pass
+
+
+def get_followers(usr):
+    '''
+    usr = user id of user we want to get followers for
+    Output: List of User objects
+    '''
+
+
+def get_home_tweets(usr, offset):
+    '''
+    usr = usr from users table
+    offset = offset value (If offset is 0, return top five most recent, if offset is 1, return the 6th to 10th most recent,
+    if offset is 2, return the 11th to 15th most recent, etc)
+    Return maximum five tweet ids, sorted in descending order
+    Tweets should either be tweets posted by users usr follows or retweets by users usr follows
+    '''
+    pass
+
+
+def search_tweets(hashtags, keywords, offset):
     '''
     hashtags = list of hashtags to search (Can be empty)
     keywords = list of keywords to search (Can be empty)
@@ -51,16 +90,3 @@ def search_for_tweets(hashtags, keywords, offset):
     Output: List of tweet ids
     '''
     pass
-
-def get_tweets(usr, offset):
-    '''
-    usr = usr from users table
-    offset = offset value (If offset is 0, return top five most recent, if offset is 1, return the 6th to 10th most recent,
-    if offset is 2, return the 11th to 15th most recent, etc)
-    Return maximum five tweet ids, sorted in descending order
-    Tweets should either be tweets posted by users usr follows or retweets by users usr follows
-    '''
-    pass
-
-
-

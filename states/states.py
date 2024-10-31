@@ -1,5 +1,6 @@
 import models.User as User
 
+
 def start():
     '''
     Prompt user to login, signup, or exit application
@@ -12,19 +13,18 @@ def start():
         print("Enter 3 to exit application")
         response = input()
 
-        if int(response) > 3 or int(response) < 1:
-            print("Invalid response")
+        if not response or len(response) > 1 or ord(response) > 51 or ord(response) < 49:
+            print("Invalid response\n")
             continue
 
-        match int(response):
-            case 1:
+        match response:
+            case "1":
                 login()
-            case 2:
+            case "2":
                 sign_up()
-            case 3:
+            case "3":
                 print("Goodbye!")
         valid_response = True
-
 
 
 def login():
@@ -49,8 +49,10 @@ def sign_up():
     # TODO: Insert information into db with the db_function create_user(name, email, phone, pwd)
     # TODO: Display created user's ID (prompt them to )
 
+
 def main_menu(User):
     pass
+
 
 def search():
     pass
