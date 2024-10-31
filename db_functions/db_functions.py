@@ -1,4 +1,4 @@
-from exceptions import custom_exception
+from exceptions.custom_exception import CustomError
 from datetime import datetime
 import sqlite3
 
@@ -9,6 +9,19 @@ def get_user(usr, pwd):
     Verifies that user exists in database and password is correct
     If usr is not in db raise CustomError(404, "User not found")
     If password is not correct raise CustomError(401, "Incorrect password")
+    Return User object
+    '''
+    pass
+
+def create_user(name, email, phone, pwd):
+    '''
+    name = User's real name
+    email = User's email
+    phone = User's phone number
+    pwd = User's password
+    Insert user into db and get user ID
+    If insert is successful, return User object
+    If not, raise CustomError(400, "Unable to create user")
     '''
     pass
 

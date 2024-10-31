@@ -12,26 +12,42 @@ def start():
         print("Enter 3 to exit application")
         response = input()
 
-        if response > 3 or response < 1:
+        if int(response) > 3 or int(response) < 1:
             print("Invalid response")
             continue
 
-        match response:
+        match int(response):
             case 1:
                 login()
             case 2:
                 sign_up()
             case 3:
                 print("Goodbye!")
-                return
+        valid_response = True
 
 
 
 def login():
-    print("Selected login")
+    input("Enter your username: ")
+    # TODO: check if user exists in db
+    input("Enter your password: ")
+    # TODO: check if password is correct (if error, send user back to login screen)
+    # TODO: if username and password are correct, send user to main menu
+    # main_menu(user)
+
 
 def sign_up():
-    print("Selected sign up")
+    input("Enter your name: ")
+    input("Enter your email: ")
+    # TODO: Validate email
+    input("Enter your phone number: ")
+    # TODO: Validate phont number
+    input("Enter your password: ")
+    # TODO: Validate password (ensure it's strong enough)
+    # TODO: Make user enter password twice
+
+    # TODO: Insert information into db with the db_function create_user(name, email, phone, pwd)
+    # TODO: Display created user's ID (prompt them to )
 
 def main_menu(User):
     pass
