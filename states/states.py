@@ -5,26 +5,27 @@ def start():
     '''
     Prompt user to login, signup, or exit application
     '''
-    valid_response = False
+
     print("Welcome to Twitter!")
-    while not valid_response:
+    while True:
         print("Enter 1 to Login")
         print("Enter 2 to Sign Up")
         print("Enter 3 to exit application")
         response = input()
 
-        if not response or len(response) > 1 or ord(response) > 51 or ord(response) < 49:
-            print("Invalid response\n")
-            continue
-
         match response:
             case "1":
+                print()
                 login()
             case "2":
+                print()
                 sign_up()
             case "3":
                 print("Goodbye!")
-        valid_response = True
+                return
+            case _:
+                print("Invalid Response\n")
+                continue
 
 
 def login():
