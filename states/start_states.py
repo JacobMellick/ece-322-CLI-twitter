@@ -1,31 +1,32 @@
-import models.User as User
-
-
 def start():
     '''
     Prompt user to login, signup, or exit application
     '''
 
     print("Welcome to Twitter!")
-    while True:
+    valid_response = False
+    response = None
+    while not valid_response:
         print("Enter 1 to Login")
         print("Enter 2 to Sign Up")
         print("Enter 3 to exit application")
         response = input()
 
         match response:
-            case "1":
-                print()
-                login()
-            case "2":
-                print()
-                sign_up()
-            case "3":
-                print("Goodbye!")
-                return
+            case "1" | "2" | "3":
+                valid_response = True
             case _:
-                print("Invalid Response\n")
-                continue
+                print("Invalid Response. Try again.\n")
+
+    match response:
+        case "1":
+            print()
+            login()
+        case "2":
+            print()
+            sign_up()
+        case "3":
+            print("Goodbye!")
 
 
 def login():
@@ -49,11 +50,3 @@ def sign_up():
 
     # TODO: Insert information into db with the db_function create_user(name, email, phone, pwd)
     # TODO: Display created user's ID (prompt them to )
-
-
-def main_menu(User):
-    pass
-
-
-def search():
-    pass
