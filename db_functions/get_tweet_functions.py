@@ -59,5 +59,8 @@ def search_tweets(hashtags, keywords, offset):
 
 def get_num_tweets(usr):
     '''
+    usr = usr we want number of tweets for
+    Return the number of tweets usr has posted
+    Output: int
     '''
     pass

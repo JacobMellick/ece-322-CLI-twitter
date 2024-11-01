@@ -120,5 +120,9 @@ def search_users(keyword, offset):
 
 def follow_user(uid, follow_id):
     '''
+    uid = user who wants to follow
+    follow_id = user who the prev user wants to follow
+    Update the DB so the user who uid belongs to follows the user follow_id belongs to
+    Return only confirmation that the follow has occured (True would be fine)
     '''
     pass
