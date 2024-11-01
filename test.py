@@ -1,3 +1,3 @@
-from db_functions.user_functions import auth_user
+from states.start_states import login
 
-print(auth_user("1", "a"))
+login()
