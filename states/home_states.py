@@ -1,6 +1,8 @@
-def main_menu(User):
+def main_menu(user):
+    print("main menu")
     pass
 
 
-def home(User):
+def home(user):
+    print("Welcome, "+ user.get_name() + "!")
     pass
