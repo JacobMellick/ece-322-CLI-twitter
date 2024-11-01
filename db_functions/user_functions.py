@@ -79,8 +79,50 @@ def create_user(name, email, phone, pwd):
     If insert is successful, return User object
     If not, raise CustomError(400, "Unable to create user")
     '''
-    pass
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
 
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        # Generate user ID
+        cursor.execute("SELECT MAX(usr) FROM users")
+        user_id = cursor.fetchone()[0]
+
+        if user_id is None:
+            user_id = 1
+        else:
+            user_id += 1
+
+        # Insert user into the database
+        cursor.execute(
+            "INSERT INTO users (usr, name, email, phone, pwd) VALUES (?, ?, ?, ?, ?)",
+            (user_id, name, email, phone, pwd)
+        )
+
+        # Commit the transaction
+        conn.commit()
+
+        # Verify if the insertion was successful
+        cursor.execute("SELECT usr FROM users WHERE usr = ?", (user_id,))
+        if cursor.fetchone() is None:
+            raise CustomError(400, "Unable to create user")
+
+        # Return a User object
+        user = User(user_id, name)
+        return user
+
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+        raise CustomError(500, "Internal database error")
+
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
 
 def get_followers(usr):
     '''
