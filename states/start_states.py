@@ -1,6 +1,7 @@
-from db_functions.user_functions import auth_user
+from db_functions.user_functions import auth_user, create_user
 from exceptions.custom_exception import CustomError
 from states.home_states import home
+import getpass
 
 def start():
     '''
@@ -41,10 +42,11 @@ def login():
     while not uid:
         print("User ID cannot be empty")
         uid = input("Enter your user ID: ")
-    password = input("Enter your password: ")
+
+    password = getpass.getpass("Enter your password: ")
     while not password:
         print("Password cannot be empty")
-        password = input("Enter your password: ")
+        password = getpass.getpass("Enter your password: ")
     
     user = None
     try:
@@ -86,20 +88,60 @@ def login():
             
 
 
-
-    
-    
-
-
 def sign_up():
-    input("Enter your name: ")
-    input("Enter your email: ")
-    # TODO: Validate email
-    input("Enter your phone number: ")
-    # TODO: Validate phont number
-    input("Enter your password: ")
-    # TODO: Validate password (ensure it's strong enough)
-    # TODO: Make user enter password twice
+    name = input("Enter your name: ")
+    while not name.strip():
+        print("Name cannot be empty")
+        name = input("Enter your name: ")
+    
+    email = input("Enter your email: ")
+    while not email.strip():
+        print("Email cannot be empty")
+        email = input("Enter your email: ")
 
-    # TODO: Insert information into db with the db_function create_user(name, email, phone, pwd)
-    # TODO: Display created user's ID (prompt them to )
+
+    phone_number = input("Enter your phone number: ")
+    while not (len(phone_number) == 10 and phone_number.isdigit()):
+        print("Error: Phone number must be in the format XXXXXXXXXX")
+        phone_number = input("Enter your phone number: ")
+    
+    valid_password = False
+    password = None
+    while not valid_password:
+        password1 = getpass.getpass("Enter your password (minimum 5 characters): ")
+        # Check if the password length is at least 5 characters
+        if len(password1) < 5:
+            print("Error: Password must be at least 5 characters long.")
+            continue
+        
+        password2 = getpass.getpass("Re-enter your password: ")
+        
+        if password1 != password2:
+            print("Error: Passwords do not match. Please try again.")
+        else:
+            valid_password = True
+            password = password1
+            print("Password accepted.")
+    
+    user = None
+
+    try:
+        user = create_user(name, email, phone_number, password)
+    except CustomError as e:
+        if e.code == 400:
+            print("Error creating user")
+        elif e.code == 500:
+            print("Database Error")
+    
+    if user:
+        print("Your user id is: ", user.get_id())
+        input("Press Enter to sign in")
+        login()
+    else:
+        print("Sign up failed")
+        start()
+
+
+
+    
+    
