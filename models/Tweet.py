@@ -12,6 +12,9 @@ class Tweet():
         self.__retweeter_id=retweeter_id
         self.__retweeter_name=retweeter_name
 
+    def get_id(self):
+        return self.__tid
+    
     def display_long(self):
         '''
         Display the formatted tweet with stats
