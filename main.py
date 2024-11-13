@@ -1,4 +1,7 @@
-from states.start_states import start
+from states.start_states import start, sign_up, login
+from states.home_states import main_menu, home
+from states.tweet_states import tweet_search, view_tweet, compose_tweet
+from states.user_states import user_search, view_user, list_followers
 import sys
 import sqlite3
 import os
@@ -26,7 +29,34 @@ def main():
         sys.exit(1)
 
     # If the check passes, proceed with start()
-    start()
+    user = None
+    state = "start"
+    tweet = None
+    while state != "exit":
+        if state == "start":
+            state = start()
+        elif state == "login":
+            state, user = login()
+        elif state == "sign_up":
+            state = sign_up()
+        elif state == "home":
+            state, user = home(user)
+        elif state == "main_menu":
+            state, user = main_menu(user)
+        elif state == "tweet_search":
+            state, user = tweet_search(user)
+        elif state == "view_tweet":
+            state, user = view_tweet(user)
+        elif state == "compose_tweet":
+            state, user = compose_tweet(user)
+        elif state == "user_search":
+            state, user = user_search(user)
+        elif state == "view_user":
+            state, user = view_user(user)
+        elif state == "list_followers":
+            state, user = list_followers(user)
+        
+    print("Goodbye!")
 
 
 if __name__ == "__main__":
