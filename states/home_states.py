@@ -54,11 +54,11 @@ def home(user):
     print(f"Welcome, {user.get_name()}!")
 
     offset = 0
-    offset_changed = True
+    previous_offset = -1 
     tweets = []
 
     while True:
-        if offset_changed:
+        if offset != previous_offset:
             tweets = get_home_tweets(user.get_id(), offset)
 
         if not tweets:
@@ -72,19 +72,21 @@ def home(user):
             if response == "1":
                 if offset > 0:
                     offset -= 5
-                    offset_changed = True
                 else:
                     print("You're already at the newest tweets.")
-                    offset_changed = False
                 continue
             elif response == "2":
                 return "main_menu", user
 
         else:
-            if offset_changed:
+            # Only display tweets if offset has changed
+            if offset != previous_offset:
                 print("\nRecent Tweets from Followers:\n")
                 for tweet in tweets:
                     tweet.display_short()
+
+                
+                previous_offset = offset
 
             choices = {
                 "1": "View newer tweets",
@@ -96,17 +98,13 @@ def home(user):
             if response == "1":
                 if offset > 0:
                     offset -= 5
-                    offset_changed = True
                 else:
-                    offset_changed = False
                     print("No newer tweets.\n")
                     continue
             elif response == "2":
                 if len(get_home_tweets(user.get_id(), offset + 5)) == 0:
-                    offset_changed = False
                     print("No older tweets\n")
                 else:
-                    offset_changed = True
-                    new_offset += 5
+                    offset += 5
             elif response == "3":
                 return "main_menu", user
