@@ -1,6 +1,5 @@
 from db_functions.user_functions import auth_user, create_user
 from exceptions.custom_exception import CustomError
-from states.home_states import home
 import getpass
 
 def start():
@@ -25,13 +24,11 @@ def start():
 
     match response:
         case "1":
-            print()
-            login()
+            return "login"
         case "2":
-            print()
-            sign_up()
+            return "sign_up"
         case "3":
-            print("Goodbye!")
+            return "exit"
 
 
 def login():
@@ -61,7 +58,7 @@ def login():
     
     if user:
         print("Logged in\n")
-        home(user)
+        return "home", user
     else:
         valid_response = False
         response = None
@@ -79,12 +76,12 @@ def login():
         match response:
             case "1":
                 print()
-                login()
+                return "login"
             case "2":
                 print()
-                sign_up()
+                return "sign_up"
             case "3":
-                print("Goodbye!")
+                return "exit"
             
 
 
@@ -136,10 +133,10 @@ def sign_up():
     if user:
         print("Your user id is: ", user.get_id())
         input("Press Enter to sign in")
-        login()
+        return "login"
     else:
         print("Sign up failed")
-        start()
+        return "start"
 
 
 
