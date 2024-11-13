@@ -28,10 +28,12 @@ def main():
         print(f"Error: The file '{db_file}' is not a valid SQLite database.")
         sys.exit(1)
 
-    # If the check passes, proceed with start()
+    # If the check passes, proceed with event loop
     user = None
     state = "start"
     tweet = None
+    user2 = None
+    reply_tweet = None
     while state != "exit":
         if state == "start":
             state = start()
@@ -44,17 +46,17 @@ def main():
         elif state == "main_menu":
             state, user = main_menu(user)
         elif state == "tweet_search":
-            state, user = tweet_search(user)
+            state, user, tweet = tweet_search(user)
         elif state == "view_tweet":
-            state, user = view_tweet(user)
+            state, user, reply_tweet = view_tweet(user, tweet)
         elif state == "compose_tweet":
-            state, user = compose_tweet(user)
+            state, user = compose_tweet(user, reply_tweet)
         elif state == "user_search":
-            state, user = user_search(user)
+            state, user, user2 = user_search(user)
         elif state == "view_user":
-            state, user = view_user(user)
+            state, user = view_user(user, user2)
         elif state == "list_followers":
-            state, user = list_followers(user)
+            state, user, user2 = list_followers(user)
         
     print("Goodbye!")
 
