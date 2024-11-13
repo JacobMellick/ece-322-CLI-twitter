@@ -17,13 +17,15 @@ class Tweet():
         Display the formatted tweet with stats
         '''
         
-        print()
-        print(self.__writer_name)
-        print(self.__date)
+        print("\n------")
+        print(f"{self.__writer_name} (@{self.__writer_id})")
+        print(f"Posted: {self.__date}")
         print()
         print(self.__text)
         print("Replies: " + str(self.__num_replies) +
-              " | Retweets: " + str(self.__num_retweets) + "\n")
+              " | Retweets: " + str(self.__num_retweets))
+        print("------\n")
+
     
     def display_short(self):
         '''
@@ -33,7 +35,7 @@ class Tweet():
         if self.__is_retweet:
             print(f"{self.__retweeter_name} (@{self.__retweeter_id}) retweeted:\n")
         print(f"{self.__writer_name} | @{self.__writer_id}")
-        print(self.__date)
+        print(f"Posted: {self.__date}")
         print()
         print(self.__text)
         print("------\n")
