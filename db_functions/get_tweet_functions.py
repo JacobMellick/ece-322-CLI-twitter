@@ -32,15 +32,115 @@ def get_recent_tweets(usr, offset):
 
 
 def get_home_tweets(usr, offset):
-    '''
-    usr = usr from users table
-    offset = offset value (If offset is 0, return top five most recent, if offset is 1, return the 6th to 10th most recent,
-    if offset is 2, return the 11th to 15th most recent, etc)
-    Return maximum five Tweet objects (can use get_tweet to get tweet info from tweet ids), sorted in descending order
-    Tweets should either be tweets posted by users usr follows or retweets by users usr follows
-    Output: List of Tweet objects
-    '''
-    pass
+    """
+    Fetch tweets and retweets for the home timeline of the user.
+
+    Parameters:
+    - usr: The ID of the current user (from the users table).
+    - offset: The offset (0 for the first page, 5 for second, and so on).
+    - limit: The maximum number of tweets to return.
+
+    Returns:
+    - A list of Tweet objects.
+    """
+    tweets = []
+
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+        
+        cursor = conn.cursor()
+
+        # Fetch the IDs of users the current user follows
+        cursor.execute("""
+            SELECT flwee FROM follows WHERE flwer = ?
+        """, (usr,))
+        following_ids = [row[0] for row in cursor.fetchall()]
+
+        if not following_ids:
+            print("You are not following anyone.")
+            return []
+
+        # Prepare placeholders for SQL IN clause
+        placeholders = ','.join('?' * len(following_ids))
+
+        parameters = following_ids + following_ids + [offset]
+
+        # Fetch Tweets Posted by Those Users
+        cursor.execute(f"""
+            SELECT * FROM (
+                SELECT
+                    t.tid,
+                    t.writer_id,
+                    u.name AS writer_name,
+                    t.text,
+                    t.tdate || ' ' || t.ttime AS datetime,
+                    0 AS is_retweet,
+                    NULL AS retweeter_id,
+                    NULL AS retweeter_name
+                FROM tweets t
+                JOIN users u ON t.writer_id = u.usr
+                WHERE t.writer_id IN ({placeholders})
+
+                UNION
+
+                SELECT
+                    rt.tid,
+                    t.writer_id,
+                    u1.name AS writer_name,
+                    t.text,
+                    rt.rdate AS datetime,
+                    1 AS is_retweet,
+                    rt.retweeter_id,
+                    u2.name AS retweeter_name
+                FROM retweets rt
+                JOIN tweets t on rt.tid = t.tid
+                JOIN users u1 on t.writer_id = u1.usr
+                JOIN users u2 on rt.retweeter_id = u2.usr 
+                WHERE rt.retweeter_id IN ({placeholders})
+            )
+            ORDER BY datetime DESC
+            LIMIT 5 OFFSET ?
+        """, parameters)
+
+        # Get Tweets
+        tweet_rows = cursor.fetchall()
+
+        # Create Tweet Objects
+        for row in tweet_rows:
+            tid = row[0]
+            writer_id = row[1]
+            writer_name = row[2]
+            text = row[3]
+            date = row[4]
+            is_retweet = False
+            retweeter_id = row[6]
+            retweeter_name = row[7] 
+            
+            if row[5] == 1:
+                is_retweet = True
+
+            tweet = Tweet(
+                tid=tid,
+                writer_id=writer_id,
+                writer_name=writer_name,
+                text=text,
+                date=date,
+                is_retweet=is_retweet,
+                retweeter_id=retweeter_id,
+                retweeter_name=retweeter_name
+            )
+            tweets.append(tweet)
+
+        conn.close()
+        return tweets
+
+    except sqlite3.Error as e:
+        print("Database error:", e)
+        return []
 
 
 def search_tweets(hashtags, keywords, offset):
