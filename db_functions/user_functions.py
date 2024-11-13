@@ -131,6 +131,13 @@ def get_followers(usr):
     '''
     pass
 
+def get_num_tweets(usr):
+    '''
+    usr = usr we want number of tweets for
+    Return the number of tweets usr has posted
+    Output: int
+    '''
+    pass
 
 def get_num_followers(usr):
     '''
