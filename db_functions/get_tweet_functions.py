@@ -19,7 +19,51 @@ def get_tweet(tweet_id):
     5. number of replies to the tweet (num_replies): int (Hint: use get_num_replies)
     6. number of times the tweet has been retweeted (num_retweets): int (Hint: use get_num_retweets)
     '''
-    pass
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+        
+        cursor = conn.cursor()
+
+        # Get number of replies and retweets with helper functions
+        num_replies = get_num_replies(tweet_id)
+        num_retweets = get_num_retweets(tweet_id)
+
+        cursor.execute(f"""
+            SELECT 
+                t.writer_id,
+                u.name,
+                t.text,
+                t.tdate || ' ' || t.ttime AS datetime
+            FROM tweets t
+            JOIN users u on t.writer_id = u.usr
+            WHERE t.tid = ?
+        """, (tweet_id,))
+
+        tweet = cursor.fetchone()
+
+        writer_id = tweet[0]
+        writer_name = tweet[1]
+        text = tweet[2]
+        date = tweet[3]
+
+        return Tweet(
+            tid=tweet_id,
+            writer_id=writer_id,
+            writer_name=writer_name,
+            text=text,
+            date=date,
+            num_replies=num_replies,
+            num_retweets=num_retweets
+        )
+        
+        
+    except sqlite3.Error as e:
+        print("Database error:", e)
+        
 
 
 def get_recent_tweets(usr, offset):
@@ -164,3 +208,59 @@ def get_num_tweets(usr):
     Output: int
     '''
     pass
+
+def get_num_replies(tid):
+    '''
+    Returns the number of replies to a given tweet
+    '''
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+        
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM TWEETS
+            WHERE
+            replyto_tid = ?
+            """, (tid,))
+        
+        val = cursor.fetchone()
+        
+        return val[0]
+    
+    except sqlite3.Error as e:
+        print("Database error:", e)
+        return 0
+
+def get_num_retweets(tid):
+    '''
+    Returns the number of times a given tweet has been retweeted
+    '''
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+        
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM retweets
+            WHERE
+            tid = ?
+            """, (tid,))
+        
+        val = cursor.fetchone()
+        
+        return val[0]
+    
+    except sqlite3.Error as e:
+        print("Database error:", e)
+        return 0
