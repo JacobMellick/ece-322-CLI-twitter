@@ -313,7 +313,27 @@ def search_users(keyword, offset):
     Output: List of User objects
     Return maximum five Users
     '''
-    pass
+    try:
+        conn = sqlite3.connect(sys.arg[1])
+        conn.execute("PRAGMA foreign_keys = ON;")
+        cursor = conn.cursor()
+        keyword = f"%{keyword}%"
+        offset = offset * 5
+        cursor.execute("""
+                       SELECT usr, name 
+                       FROM users 
+                       WHERE name LIKE ? 
+                       ORDER BY LENGTH(name) ASC 
+                       LIMIT 5 OFFSET ?""", (keyword, offset))
+        results = cursor.fetchall()
+        return results
+    
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+    
+    finally:
+        if conn:
+            conn.close()
 
 
 def follow_user(uid, follow_id):
