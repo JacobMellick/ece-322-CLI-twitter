@@ -13,7 +13,44 @@ def compose(usr, text, reply_to=None):
     reply_to = tweet ID of tweet user is responding to (Default is None)
     Output: Confirmation that tweet has been posted (True is fine, can also throw an error)
     '''
-    pass
+    try:
+       conn = sqlite3.connect(sys.argv[1])
+
+
+       # Enable foreign key constraints
+       conn.execute("PRAGMA foreign_keys = ON;")
+
+
+       cursor = conn.cursor()
+
+
+       # Generate tweet ID
+       cursor.execute("SELECT MAX(tid) FROM tweets")
+       tweet_id = cursor.fetchone()[0]
+
+
+       if tweet_id is None:
+           tweet_id = 1
+       else:
+           tweet_id += 1
+
+
+       cursor.execute("INSERT INTO tweets (tid, writer_id, text, tdate, ttime, replyto_tid) VALUES (?, ?, ?, ?, ?, ?)",
+       (tweet_id, usr, text, datetime.today(), datetime.strftime, reply_to)
+       )
+       print("Tweet has been posted")
+
+
+    except sqlite3.Error as e:
+       print(f"Database error: {e}")
+       raise CustomError(500, "Internal database error")
+
+
+    finally:
+       # Ensure the connection is closed after the operation
+       if conn:
+           conn.close()
+
 
 
 def retweet(usr, tid):
