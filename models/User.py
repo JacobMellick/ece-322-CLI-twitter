@@ -22,6 +22,6 @@ class User():
         '''
         Prints user's information
         '''
-        print(f"User ID: {self.__uid}")
+        print(f"\nUser ID: {self.__uid}")
         print(f"User name: {self.__name}")
-        print(f"Tweets: {self.__num_tweets} | Followers: {self.__num_followers} | Following: {self.__num_following}")
+        print(f"Tweets: {self.__num_tweets} | Followers: {self.__num_followers} | Following: {self.__num_following}\n")
