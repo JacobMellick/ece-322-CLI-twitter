@@ -32,7 +32,7 @@ def get_tweet(tweet_id):
         num_replies = get_num_replies(tweet_id)
         num_retweets = get_num_retweets(tweet_id)
 
-        cursor.execute(f"""
+        cursor.execute("""
             SELECT 
                 t.writer_id,
                 u.name,
@@ -63,6 +63,11 @@ def get_tweet(tweet_id):
         
     except sqlite3.Error as e:
         print("Database error:", e)
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
         
 
 
@@ -120,6 +125,11 @@ def get_recent_tweets(usr, offset):
     except sqlite3.Error as e:
         print("Database error:", e)
         return []
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
 
 
 
@@ -233,6 +243,11 @@ def get_home_tweets(usr, offset):
     except sqlite3.Error as e:
         print("Database error:", e)
         return []
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
 
 
 def search_tweets(hashtags, keywords, offset):
@@ -275,6 +290,11 @@ def get_num_replies(tid):
     except sqlite3.Error as e:
         print("Database error:", e)
         return 0
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
 
 def get_num_retweets(tid):
     '''
@@ -303,3 +323,8 @@ def get_num_retweets(tid):
     except sqlite3.Error as e:
         print("Database error:", e)
         return 0
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
