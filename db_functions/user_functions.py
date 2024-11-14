@@ -308,17 +308,17 @@ def get_num_following(usr):
 def search_users(keyword, offset):
     '''
     keyword = search term
-    offset = offset value (If offset is 0, return top five users with shortest names,
-    if offset is 1, return 6-10, etc)
+    offset = offset value
     Output: List of User objects
     Return maximum five Users
     '''
+    users = []
     try:
-        conn = sqlite3.connect(sys.arg[1])
+        conn = sqlite3.connect(sys.argv[1])
         conn.execute("PRAGMA foreign_keys = ON;")
         cursor = conn.cursor()
         keyword = f"%{keyword}%"
-        offset = offset * 5
+
         cursor.execute("""
                        SELECT usr, name 
                        FROM users 
@@ -326,10 +326,16 @@ def search_users(keyword, offset):
                        ORDER BY LENGTH(name) ASC 
                        LIMIT 5 OFFSET ?""", (keyword, offset))
         results = cursor.fetchall()
-        return results
+
+        for result in results:
+            users.append(User(result[0], result[1]))
+
+
+        return users
     
     except sqlite3.Error as e:
         print(f"Database error: {e}")
+        return []
     
     finally:
         if conn:
