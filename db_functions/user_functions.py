@@ -58,15 +58,53 @@ def get_user(uid):
     '''
     uid = user id we want to get information for
     This function returns a complete representation of the user as per the schema in models/User.py
-    Output: A complete user object containing:
+    Output: A complete User object containing:
     - uid: the user's ID
     - name: the user's name
-    - num_tweets: the number of tweets the user has made (Hint: use get_num_tweets)
-    - num_followers: the number of users the user is followed by (Hint: use get_num_followers)
-    - num_following: the number of users the user follows (Hint: use get_num_following)
-    - recent_tweets: a List of the user's three most recent tweets in order from latest to oldest (Hint, use get_recent_tweets)
+    - num_tweets: the number of tweets the user has made
+    - num_followers: the number of users the user is followed by
+    - num_following: the number of users the user follows
     '''
-    pass
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+                    SELECT
+                       name
+                       FROM users
+                       WHERE usr = ?""", (uid,))
+        
+        name = cursor.fetchone()[0]
+
+        # Get additional details using helper functions
+        num_tweets = get_num_tweets(uid)
+        num_followers = get_num_followers(uid)
+        num_following = get_num_following(uid)
+
+        # Create and return a User object
+        user = User(
+            uid=uid,
+            name=name,
+            num_tweets=num_tweets,
+            num_followers=num_followers,
+            num_following=num_following,
+        )
+        return user
+
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+        raise CustomError(500, "Internal database error")
+
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
 
 
 def create_user(name, email, phone, pwd):
