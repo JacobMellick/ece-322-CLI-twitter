@@ -1,5 +1,7 @@
 from db_functions.get_tweet_functions import get_home_tweets
-#print(get_home_tweets("1", "No newer tweets."))
+from helper_fns.helperfns import get_menu_choice
+
+
 def main_menu(user):
     valid_response = False
     response = None
