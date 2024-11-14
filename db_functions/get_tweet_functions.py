@@ -261,7 +261,95 @@ def search_tweets(hashtags, keywords, offset):
     For keyword searches, the keyword must appear in the tweet text
     Output: List of Tweets
     '''
-    pass
+    try:
+       conn = sqlite3.connect(sys.argv[1])
+       # Enable foreign key constraints
+       conn.execute("PRAGMA foreign_keys = ON;")
+       cursor = conn.cursor()
+
+
+       # Build the base query to count total relevant tweets
+       base_query = """
+           SELECT COUNT(DISTINCT tweets.tid)
+           FROM tweets
+           LEFT JOIN hashtag_mentions ON tweets.tid = hashtag_mentions.tid
+           WHERE
+               (
+                   {conditions}
+               )
+       """
+
+
+       # Build combined conditions for both text and hashtags
+       conditions = " OR ".join(
+           [f"LOWER(tweets.text) LIKE ?" for _ in keywords] +
+           [f"LOWER(hashtag_mentions.term) = ?" for _ in hashtags]
+       )
+
+
+       # Integrate conditions into the base query for counting
+       total_query = base_query.format(conditions=conditions)
+
+
+       # Prepare parameters for counting
+       params = [f"%{kw}%" for kw in keywords] + hashtags
+
+
+       # Execute the counting query to determine total relevant tweets
+       cursor.execute(total_query, params)
+       total_count = cursor.fetchone()[0]
+
+
+       # Now fetch the first five relevant tweets
+       query = """
+           SELECT tweets.tid, tweets.text, tweets.tdate
+           FROM tweets
+           LEFT JOIN hashtag_mentions ON tweets.tid = hashtag_mentions.tid
+           WHERE
+               (
+                   {conditions}
+               )
+           GROUP BY tweets.tid
+           ORDER BY tweets.tdate DESC
+           LIMIT 5 OFFSET ?
+       """
+
+
+       # Integrate conditions directly into the tweet query
+       query = query.format(conditions=conditions)
+
+
+       # Initialize offset for pagination
+       current_offset = 0
+
+
+       while current_offset < total_count:
+           # Add current offset to params
+           cursor.execute(query, params + [current_offset])
+           results = cursor.fetchall()
+
+
+           # Display results
+           for row in results:
+               print(row)
+
+
+           # Ask if user wants to see more
+           if current_offset + 5 < total_count:
+               response = input("Would you like to see more results? (yes/no): ").strip().lower()
+               if response == "yes":
+                   current_offset += 5  # Move to the next set of results
+               else:
+                   break
+           else:
+               print("No more results available.")
+               break
+
+
+    except sqlite3.Error as e:
+       print(f"Database error: {e}")
+       raise CustomError(500, "Internal database error")
+
 
 def get_num_replies(tid):
     '''
