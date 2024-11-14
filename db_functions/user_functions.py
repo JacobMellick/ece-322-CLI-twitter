@@ -321,6 +321,38 @@ def follow_user(uid, follow_id):
     uid = user who wants to follow
     follow_id = user who the prev user wants to follow
     Update the DB so the user who uid belongs to follows the user follow_id belongs to
-    Return only confirmation that the follow has occured (True would be fine)
+    Raise a CustomError if the user is already following the target user.
     '''
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        # Check if the follow relationship already exists
+        cursor.execute("SELECT 1 FROM follows WHERE flwer = ? AND flwee = ?", (uid, follow_id))
+        if cursor.fetchone() is not None:
+            # If a record is found, raise an error
+            raise CustomError(400, "User is already following the target user")
+
+        # Insert the new follow relationship
+        cursor.execute("INSERT INTO follows (flwer, flwee, start_date) VALUES (?, ?, ?)", 
+                       (uid, follow_id, datetime.now().date()))
+
+        # Commit the transaction
+        conn.commit()
+        print("Follow successful.")
+        
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+        raise CustomError(500, "Internal database error")  # Raise custom error for other DB issues
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
+
     
