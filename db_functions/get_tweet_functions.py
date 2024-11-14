@@ -72,7 +72,55 @@ def get_recent_tweets(usr, offset):
     Note: use datetime
     Output: List of user's three most recent tweets (Tweet objects)
     '''
-    pass
+    tweets = []
+
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+        
+        cursor = conn.cursor()
+
+        cursor.execute("""
+                       SELECT 
+                            t.tid,
+                            t.writer_id,
+                            u.name,
+                            t.text,
+                            t.tdate || ' ' || t.ttime AS datetime
+                       FROM tweets t
+                       JOIN users u on t.writer_id = u.usr
+                       WHERE t.writer_id = ?
+                       ORDER BY datetime DESC
+                       LIMIT 3 OFFSET ? 
+                       """, (usr,offset,))
+        
+        rows = cursor.fetchall()
+
+        for row in rows:
+            tid = row[0]
+            writer_id = row[1]
+            writer_name = row[2]
+            text = row[3]
+            date = row[4]
+            
+
+            tweets.append(Tweet(
+                tid = tid,
+                writer_id=writer_id,
+                writer_name=writer_name,
+                text=text,
+                date=date
+            ))
+        return tweets
+
+        
+    except sqlite3.Error as e:
+        print("Database error:", e)
+        return []
+
 
 
 def get_home_tweets(usr, offset):
