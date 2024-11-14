@@ -1,4 +1,4 @@
-from db_functions.get_tweet_functions import get_tweet
+from db_functions.get_tweet_functions import get_tweet, search_tweets
 from db_functions.create_tweet_functions import retweet, compose
 from helper_fns.helperfns import get_menu_choice
 
@@ -10,14 +10,67 @@ def tweet_search(user):
     hashtags = []
     keywords = []
     for item in string:
-       if item[0] == '#':
-           hashtags.append(item[1:].lower()) # not including the hashtag character in the list for ease of search
-       else:
-           keywords.append(item.lower())
+        if item[0] == '#':
+            hashtags.append(item[1:].lower())  # not including the hashtag character in the list for ease of search
+        else:
+            keywords.append(item.lower())
+
+    offset = 0  # Start with the first set of tweets (0-4)
+    while True:
+        tweet_results, total_count = search_tweets(hashtags, keywords, offset)
+
+        if tweet_results:  # Check if there are tweets to display
+            for row in tweet_results:
+                print(f"Tweet ID: {row[0]}, Text: {row[1]}, Date: {row[2]}")
+
+        else:
+            print("No more results available.")
+            break
+
+        # Check if there are more results 
+        if offset + 5 < total_count:
+            choices = {
+                "1": "See more tweets",
+                "2": "Select tweet",
+                "3": "Go back to search",
+                "4": "Go back to the main menu" 
+                }
+            response = get_menu_choice("Enter an option to continue.", choices)
+            match response:
+                case "1":
+                    try:
+                        offset += 1
+                        tweet_results, total_count = search_tweets(hashtags, keywords, offset)
+                    except:
+                        print("Could not fetch other tweets.")
+                case "2":
+                    tweet_id = int(input("Please enter the tweet ID that you would like to view: "))
+                    tweet = get_tweet(tweet_id)  # Fetch the full tweet object
+                    return "view_tweet", user, tweet 
+                case "3":
+                    return "tweet_search", user
+                case "4":
+                    return "main_menu", user, None
+
+        else:
+            print("No more results available.")
+            choices = {
+                "1": "Select tweet",
+                "2": "Go back to search",
+                "3": "Go back to the main menu"
+                }
+            response = get_menu_choice("Enter an option to continue.", choices)
+            match response:
+                case "1":
+                    tweet_id = int(input("Please enter the tweet ID that you would like to view: "))
+                    tweet = get_tweet(tweet_id)  # Fetch the full tweet object
+                    return "view_tweet", user, tweet 
+                case "2":
+                    return "tweet_search", user
+                case "3":
+                    return "main_menu", user, None
 
 
-    tweet_results = search_tweets(hashtags, keywords, 0)
-    pass
 
 
 
