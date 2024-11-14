@@ -58,15 +58,53 @@ def get_user(uid):
     '''
     uid = user id we want to get information for
     This function returns a complete representation of the user as per the schema in models/User.py
-    Output: A complete user object containing:
+    Output: A complete User object containing:
     - uid: the user's ID
     - name: the user's name
-    - num_tweets: the number of tweets the user has made (Hint: use get_num_tweets)
-    - num_followers: the number of users the user is followed by (Hint: use get_num_followers)
-    - num_following: the number of users the user follows (Hint: use get_num_following)
-    - recent_tweets: a List of the user's three most recent tweets in order from latest to oldest (Hint, use get_recent_tweets)
+    - num_tweets: the number of tweets the user has made
+    - num_followers: the number of users the user is followed by
+    - num_following: the number of users the user follows
     '''
-    pass
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+                    SELECT
+                       name
+                       FROM users
+                       WHERE usr = ?""", (uid,))
+        
+        name = cursor.fetchone()[0]
+
+        # Get additional details using helper functions
+        num_tweets = get_num_tweets(uid)
+        num_followers = get_num_followers(uid)
+        num_following = get_num_following(uid)
+
+        # Create and return a User object
+        user = User(
+            uid=uid,
+            name=name,
+            num_tweets=num_tweets,
+            num_followers=num_followers,
+            num_following=num_following,
+        )
+        return user
+
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+        raise CustomError(500, "Internal database error")
+
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
 
 
 def create_user(name, email, phone, pwd):
@@ -129,16 +167,106 @@ def get_followers(usr):
     usr = user id of user we want to get followers for
     Output: List of User objects
     '''
-    pass
+    followers = []
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
 
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+                    SELECT 
+                     flwer 
+                     FROM follows
+                     WHERE flwee = ?
+                    """, (usr,))
+        
+        follower_ids = cursor.fetchall()
+
+        for follower_id in follower_ids:
+            followers.append(get_user(follower_id[0]))
+        
+        return followers
+
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
+
+def get_num_tweets(usr):
+    '''
+    usr = usr we want number of tweets for
+    Return the number of tweets usr has posted
+    Output: int
+    '''
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+                    SELECT 
+                     COUNT(*) 
+                     FROM tweets
+                     WHERE writer_id = ?
+                    """, (usr,))
+        
+        num_tweets = cursor.fetchone()
+
+        return num_tweets[0]
+    
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
 
 def get_num_followers(usr):
     '''
     usr = user id of user we want to get the number of followers of
     Output: int (count of user followers)
-    Can use get_followers() then return the length of the output
     '''
-    pass
+
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+                    SELECT 
+                     COUNT(*) 
+                     FROM follows
+                     WHERE flwee = ?
+                    """, (usr,))
+        
+        num_followers = cursor.fetchone()
+
+        return num_followers[0]
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
+
+    
 
 
 def get_num_following(usr):
@@ -147,6 +275,34 @@ def get_num_following(usr):
     Get the number of users the given user follows
     Output: int (count of followed accounts)
     '''
+
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        cursor.execute("""
+                    SELECT 
+                     COUNT(*) 
+                     FROM follows
+                     WHERE flwer = ?
+                    """, (usr,))
+        
+        num_following = cursor.fetchone()
+
+        return num_following[0]
+    
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
 
 
 def search_users(keyword, offset):
@@ -165,6 +321,38 @@ def follow_user(uid, follow_id):
     uid = user who wants to follow
     follow_id = user who the prev user wants to follow
     Update the DB so the user who uid belongs to follows the user follow_id belongs to
-    Return only confirmation that the follow has occured (True would be fine)
+    Raise a CustomError if the user is already following the target user.
     '''
-    pass
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(sys.argv[1])
+
+        # Enable foreign key constraints
+        conn.execute("PRAGMA foreign_keys = ON;")
+
+        cursor = conn.cursor()
+
+        # Check if the follow relationship already exists
+        cursor.execute("SELECT 1 FROM follows WHERE flwer = ? AND flwee = ?", (uid, follow_id))
+        if cursor.fetchone() is not None:
+            # If a record is found, raise an error
+            raise CustomError(400, "User is already following the target user")
+
+        # Insert the new follow relationship
+        cursor.execute("INSERT INTO follows (flwer, flwee, start_date) VALUES (?, ?, ?)", 
+                       (uid, follow_id, datetime.now().date()))
+
+        # Commit the transaction
+        conn.commit()
+        print("Follow successful.")
+        
+    except sqlite3.Error as e:
+        print(f"Database error: {e}")
+        raise CustomError(500, "Internal database error")  # Raise custom error for other DB issues
+    
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
+
+    

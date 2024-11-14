@@ -22,63 +22,87 @@ def main_menu(user):
     match response:
         case "1":
             print("Navigating to Home")
-            return user
+            return "home", user
         case "2":
             print("Navigating to Tweet Search")
-            return user
+            return "tweet_search", user
         case "3":
             print("Navigating to Compose Tweet")
-            return user
+            return "compose_tweet", user
         case "4":
             print("Navigating to User Search")
-            return user
+            return "user_search", user
         case "5":
             print("Navigating to List Followers")
-            return user
+            return "list_followers", user
         case "6":
             print("Navigating to Logout")
-            return None
+            return "start", None
 
 def home(user):
-    print("Welcome, "+ user.get_name() + "!")
+    """
+    Handle the home screen after successful login.
+
+    Parameters:
+    - user: The current logged-in user object.
+
+    Returns:
+    - The next state.
+    """
+    print(f"Welcome, {user.get_name()}!")
+
     offset = 0
-    limit = 5
+    previous_offset = -1 
+    tweets = []
+
     while True:
-        tweets = get_home_tweets(user.get_id(), offset, limit)
+        if offset != previous_offset:
+            tweets = get_home_tweets(user.get_id(), offset)
+
         if not tweets:
-            print("No tweets to display.")
-            break
-        
-        print("Recent Tweets from Followers")
-       
-        for i, tweet in enumerate(tweets, start = 1):
-            print(f"{i}. {tweet['content']} (by {tweet['author_name']} on {tweet['date']})")
+            if offset == 0:
+                print("No tweets to display.")
+            else:
+                print("No more tweets to display.")
+            # Offer options to the user
+            choices = {"1": "Go back", "2": "Main Menu"}
+            response = get_menu_choice("\nWhat would you like to do?", choices)
+            if response == "1":
+                if offset > 0:
+                    offset -= 5
+                else:
+                    print("You're already at the newest tweets.")
+                continue
+            elif response == "2":
+                return "main_menu", user
 
-        valid_response = False
-        response = None
+        else:
+            # Only display tweets if offset has changed
+            if offset != previous_offset:
+                print("\nRecent Tweets from Followers:\n")
+                for tweet in tweets:
+                    tweet.display_short()
 
-        while not valid_response:
-            print("\nEnter 1 to view newer tweets")
-            print("Enter 2 to view older tweets")
-            print("Enter 3 to go to Main Menu")
-            response = input("Choose an option (1-3): ").strip()
-            match response:
-                case "1" | "2" | "3":
-                    valid_response = True
-                case _:
-                    print("Invalid Response. Try again.\n")
+                
+                previous_offset = offset
 
-        match response:
-            case "1":
-                if offset == 0:
+            choices = {
+                "1": "View newer tweets",
+                "2": "View older tweets",
+                "3": "Main Menu",
+            }
+            response = get_menu_choice("\nChoose an option:", choices)
+
+            if response == "1":
+                if offset > 0:
+                    offset -= 5
+                else:
                     print("No newer tweets.\n")
+                    continue
+            elif response == "2":
+                if len(get_home_tweets(user.get_id(), offset + 5)) == 0:
+                    print("No older tweets\n")
                 else:
-                    offset -= limit
-            case "2":
-                if len(tweets) < limit:
-                    print("No older tweets.\n")
-                else:
-                    offset += limit
-            case "3":
-                print("\nReturning to Main Menu\n")
-                return main_menu(user)
+                    offset += 5
+            elif response == "3":
+                return "main_menu", user
