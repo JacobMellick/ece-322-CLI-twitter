@@ -25,3 +25,10 @@ class User():
         print(f"\nUser ID: {self.__uid}")
         print(f"User name: {self.__name}")
         print(f"Tweets: {self.__num_tweets} | Followers: {self.__num_followers} | Following: {self.__num_following}\n")
+    
+    def display_short(self):
+        '''
+        Prints user's name and ID
+        '''
+
+        print(f"Name: {self.__name} | ID: @{self.__uid}")
