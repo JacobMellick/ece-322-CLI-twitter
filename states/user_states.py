@@ -9,13 +9,13 @@ def user_search(user):
     '''
     while True:
         choices = {
-            "1" : "Search Query",
-            "2" : "Return to Main Menu"
+            "1" : "search for user",
+            "2" : "return to main menu"
         }
-        response = get_menu_choice("Enter an option to continue: ", choices)
+        response = get_menu_choice("\nEnter an option to continue: ", choices)
         
         if response == "1":
-            query = input("Enter a search keyword (alphanumeric): ").strip()
+            query = input("\nEnter a search keyword (alphanumeric): ").strip()
             if not query or not query.isalnum():
                 print("Invalid input. Please enter a single alphanumeric word.")
                 continue
@@ -41,24 +41,26 @@ def user_search(user):
 
             
             choices = {
-                "1": "go to previous page",
-                "2": "go to next page",
+                "1" : "go to previous page",
+                "2" : "go to next page",
                 "3" : "select user",
                 "4" : "search for another user",
                 "5" : "go back to the main menu"
             }
 
-            choice = get_menu_choice("Choose an option: ", choices)
+            choice = get_menu_choice("\nChoose an option: ", choices)
 
             match choice:
                 case "1":
                     if offset == 0:
                         print("No previous page")
-                        continue
+                    else:
+                        offset -= 5
                 case "2":
                     if len(search_users(query , offset + 5)) == 0:
                         print("No next page")
-                        continue
+                    else:
+                        offset += 5
                 case "3":
                     while True:
                         selection = input("Enter the user number or '0' to go back: ")
