@@ -29,22 +29,22 @@ def main_menu(user):
     # route user to correct menu option
     match response:
         case "1":
-            print("Navigating to Home")
+            print("\nNavigating to Home")
             return "home", user
         case "2":
-            print("Navigating to Tweet Search")
+            print("\nNavigating to Tweet Search")
             return "tweet_search", user
         case "3":
-            print("Navigating to Compose Tweet")
+            print("\nNavigating to Compose Tweet")
             return "compose_tweet", user
         case "4":
-            print("Navigating to User Search")
+            print("\nNavigating to User Search")
             return "user_search", user
         case "5":
-            print("Navigating to List Followers")
+            print("\nNavigating to List Followers")
             return "list_followers", user
         case "6":
-            print("Navigating to Logout")
+            print("\nNavigating to Logout")
             return "start", None
 
 def home(user):
@@ -99,9 +99,9 @@ def home(user):
             
             # offer options when tweets are available
             choices = {
-                "1": "View newer tweets",
-                "2": "View older tweets",
-                "3": "Main Menu",
+                "1": "view newer tweets",
+                "2": "view older tweets",
+                "3": "go to main menu",
             }
             response = get_menu_choice("\nChoose an option:", choices)
 
@@ -111,12 +111,12 @@ def home(user):
                     offset -= 5
                 else:
                     # move to older tweets
-                    print("No newer tweets.\n")
+                    print("No newer tweets.")
                     continue
             elif response == "2":
                 # Check if there are older tweets to fetch
                 if len(get_home_tweets(user.get_id(), offset + 5)) == 0:
-                    print("No older tweets\n")
+                    print("No older tweets.")
                 else:
                     # move to older tweets
                     offset += 5
