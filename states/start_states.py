@@ -2,6 +2,7 @@ from db_functions.user_functions import auth_user, create_user
 from exceptions.custom_exception import CustomError
 import getpass
 from helper_fns.helperfns import get_menu_choice
+import re
 
 def start():
     '''
@@ -15,7 +16,7 @@ def start():
         "2": "Sign Up",
         "3": "exit application"
     }
-    
+
     response = get_menu_choice("Enter an option to continue", choices)
     
 
@@ -57,25 +58,17 @@ def login():
         print("Logged in\n")
         return "home", user
     else:
-        valid_response = False
-        response = None
-        while not valid_response:
-            print("\nEnter 1 to try again")
-            print("Enter 2 to Sign Up")
-            print("Enter 3 to exit application")
-            response = input()
-            match response:
-                case "1" | "2" | "3":
-                    valid_response = True
-                case _:
-                    print("Invalid Response. Try again.\n")
+        choices = {
+            "1": "try again",
+            "2": "Sign Up",
+            "3": "exit application"
+        }
+        response = get_menu_choice("Enter an option to continue", choices)
 
         match response:
             case "1":
-                print()
                 return "login", None
             case "2":
-                print()
                 return "sign_up", None
             case "3":
                 return "exit", None
@@ -89,9 +82,10 @@ def sign_up():
         name = input("Enter your name: ")
     
     email = input("Enter your email: ")
-    while not email.strip():
-        print("Email cannot be empty")
-        email = input("Enter your email: ")
+    email_regex = r".+@.+\..+"
+    while not re.match(email_regex, email):
+        print("Invalid email format. Please enter a valid email (e.g., user@example.com).")
+        email = input("Enter your email: ").strip()
 
 
     phone_number = input("Enter your phone number: ")
