@@ -7,7 +7,7 @@ def start():
     Prompt user to login, signup, or exit application
     '''
 
-    print("Welcome to Twitter!")
+    print("\nWelcome to Twitter!")
     valid_response = False
     response = None
     while not valid_response:
@@ -35,7 +35,7 @@ def login():
     '''
     Allow user to attempt to login. Verify user-entered information is valid
     '''
-    uid = input("Enter your user ID: ")
+    uid = input("\nEnter your user ID: ")
     while not uid:
         print("User ID cannot be empty")
         uid = input("Enter your user ID: ")
@@ -76,17 +76,17 @@ def login():
         match response:
             case "1":
                 print()
-                return "login"
+                return "login", None
             case "2":
                 print()
-                return "sign_up"
+                return "sign_up", None
             case "3":
-                return "exit"
+                return "exit", None
             
 
 
 def sign_up():
-    name = input("Enter your name: ")
+    name = input("\nEnter your name: ")
     while not name.strip():
         print("Name cannot be empty")
         name = input("Enter your name: ")
