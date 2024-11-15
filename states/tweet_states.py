@@ -150,7 +150,7 @@ def compose_tweet(user, reply_to=None):
             
             # Check if input is valid
             if user_input == '1':
-                if compose(user.get_id(), tweet_text, reply_to.get_id() if reply_to else None):
+                if compose(user.get_id(), tweet_text, hashtags_list, reply_to.get_id() if reply_to else None):
                     print("Tweet posted")
                     input("Press enter to continue")
             else:

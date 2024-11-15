@@ -6,10 +6,11 @@ import sqlite3
 import sys
 
 
-def compose(usr, text, reply_to=None):
+def compose(usr, text, hashtags, reply_to=None):
     '''
     usr = user posting tweet
     text = tweet text
+    hashtags = list of hashtags
     reply_to = tweet ID of tweet user is responding to (Default is None)
     Output: Confirmation that tweet has been posted
     '''
@@ -35,6 +36,9 @@ def compose(usr, text, reply_to=None):
        cursor.execute("INSERT INTO tweets (tid, writer_id, text, tdate, ttime, replyto_tid) VALUES (?, ?, ?, ?, ?, ?)",
        (tweet_id, usr, text, datetime.today().date(), datetime.now().strftime("%H:%M:%S"), reply_to)
        )
+
+       for hashtag in hashtags:
+           cursor.execute("INSERT INTO hashtag_mentions (tid, term) VALUES (?, ?)", (tweet_id, hashtag))
 
        conn.commit()
 
