@@ -7,69 +7,74 @@ def tweet_search(user):
     '''
     user = User object containing the logged in user's name and id
     '''
-    string = input("Enter keywords to search (preceeded by '#' if searching for a hashtag): ").split()
+    string = input("\nEnter keywords to search (preceeded by '#' if searching for a hashtag): ").split()
     hashtags = []
     keywords = []
     for item in string:
         if item[0] == '#':
-            hashtags.append(item[1:].lower())  # not including the hashtag character in the list for ease of search
+            hashtags.append(item.lower())
         else:
             keywords.append(item.lower())
 
-    offset = 0  # Start with the first set of tweets (0-4)
+    tweet_results = search_tweets(hashtags, keywords, 0)
+
+    if not tweet_results:
+        print("No tweets found")
+        choices = {
+            "1": "try another query",
+            "2": "return to main menu"
+        }
+
+        response = get_menu_choice("Enter an option to continue: ", choices)
+        if response == "1":
+            return "tweet_search", user, None
+        else:
+            return "main_menu", user, None
+
+    previous_offset = -1
+    offset = 0  # Start with the first set of tweets
     while True:
-        tweet_results, total_count = search_tweets(hashtags, keywords, offset)
+        if offset != previous_offset:
+            tweet_results = search_tweets(hashtags, keywords, offset)
+            for i, tweet in enumerate(tweet_results):
+                print(f"TWEET {i+1}: ")
+                tweet.display_short()
+            offset == previous_offset
 
-        if tweet_results:  # Check if there are tweets to display
-            for row in tweet_results:
-                print(f"Tweet ID: {row[0]}, Text: {row[1]}, Date: {row[2]}")
+        
+        choices = {
+            "1": "see newer tweets",
+            "2": "see older tweets",
+            "3": "select tweet",
+            "4": "so back to search",
+            "5": "go back to the main menu" 
+            }
+        
+        response = get_menu_choice("Enter an option to continue.", choices)
+        match response:
+            case "1":
+                if offset == 0:
+                    print("Already viewing newest tweets")
+                else:
+                    offset -= 5
+            case "2":
+                if len(search_tweets(hashtags,keywords, offset + 5)) == 0:
+                    print("No more tweets to view")
+                else:
+                    offset += 5
+            case "3":
+                while True:
+                    tweet_id = input("Please enter the tweet number that you would like to view: ")
+                    
+                    if tweet_id in [chr(x + 49) for x in range(len(tweet_results))]:
+                        return "view_tweet", user, tweet 
+                    else:
+                        print("Invalid response. Try again")
+            case "3":
+                return "tweet_search", user, None
+            case "4":
+                return "main_menu", user, None
 
-        else:
-            print("No more results available.")
-            break
-
-        # Check if there are more results 
-        if offset + 5 < total_count:
-            choices = {
-                "1": "See more tweets",
-                "2": "Select tweet",
-                "3": "Go back to search",
-                "4": "Go back to the main menu" 
-                }
-            response = get_menu_choice("Enter an option to continue.", choices)
-            match response:
-                case "1":
-                    try:
-                        offset += 1
-                        tweet_results, total_count = search_tweets(hashtags, keywords, offset)
-                    except:
-                        print("Could not fetch other tweets.")
-                case "2":
-                    tweet_id = int(input("Please enter the tweet ID that you would like to view: "))
-                    tweet = get_tweet(tweet_id)  # Fetch the full tweet object
-                    return "view_tweet", user, tweet 
-                case "3":
-                    return "tweet_search", user, None
-                case "4":
-                    return "main_menu", user, None
-
-        else:
-            print("No more results available.")
-            choices = {
-                "1": "Select tweet",
-                "2": "Go back to search",
-                "3": "Go back to the main menu"
-                }
-            response = get_menu_choice("Enter an option to continue.", choices)
-            match response:
-                case "1":
-                    tweet_id = int(input("Please enter the tweet ID that you would like to view: "))
-                    tweet = get_tweet(tweet_id)  # Fetch the full tweet object
-                    return "view_tweet", user, tweet 
-                case "2":
-                    return "tweet_search", user, None
-                case "3":
-                    return "main_menu", user, None
 
 
 def view_tweet(user, tweet):
@@ -96,12 +101,17 @@ def view_tweet(user, tweet):
                 retweet(user.get_id(), tweet.get_id(), tweet.get_writer_id())
                 print("Tweet Retweeted\n")
             except CustomError as e:
-                print("You've already retweeted this tweet!\n")
+                if e.code == 400:
+                    print("You've already retweeted this tweet!\n")
+                else:
+                    print("Database error")
+                
 
             choices = {
             "1": "Reply to this Tweet",
             "2": "Return to the Main Menu"
             }
+
             response = get_menu_choice("Enter an option to continue.", choices)
             if response == "1":
                 return "compose_tweet", user, tweet
@@ -118,7 +128,7 @@ def compose_tweet(user, reply_to=None):
     user = User object containing the logged in user's name and id
     reply_to = the tweet the user is replying to (default is none, indicating that the user is not replying to any tweet)
     '''
-    tweet_text = input("Enter tweet text: ")
+    tweet_text = input("\nEnter tweet text: ")
     tweet_words = tweet_text.split()
     hashtags_list = []
     hashtags_valid = True
