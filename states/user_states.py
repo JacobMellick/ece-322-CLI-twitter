@@ -19,8 +19,9 @@ def user_search(user):
             if not query or not query.isalnum():
                 print("Invalid input. Please enter a single alphanumeric word.")
                 continue
-            matches = search_users(query)
-            matches.sort(key = lambda u: (query.lower() not in u.name.lower(), len(u.name)))
+            
+            matches = search_users(query, 0)
+            
             if not matches:
                 print("No users found.")
                 continue
@@ -28,58 +29,49 @@ def user_search(user):
         if response == "2":
             return "main_menu", user
         
-        page = 0
+        offset = 0
+        prev_offset = -1
         while True:
-            start = page * 5
-            end = start + 5
-            current_results = matches[start:end]
-            print("\nSearch results:")
-            for i, u in enumerate(current_results):
-                print(f"{i + 1}. User ID: {u.user_id}, Name: {u.name}")
+            matches = search_users(query, offset)
+
+            if prev_offset != offset:
+                for val, match in enumerate(matches):
+                    print(f"{val+1}. {match.display_short()}")
+                prev_offset = offset
+
             
             choices = {
-                "1" : lambda: page - 1 if page > 0 else page,
-                "2" : lambda: page + 1 if end < len(matches) else page,
-                "3" : "select_user",
-                "4" : "back_to_search",
-                "5" : "main_menu"
+                "1": "go to previous page",
+                "2": "go to next page",
+                "3" : "select user",
+                "4" : "search for another user",
+                "5" : "go back to the main menu"
             }
-
-            print("\nOptions: ")
-            if page > 0:
-                print("1: Previous Page")
-            if end < len(matches):
-                print("2: Next Page")
-            print("3: Select a user")
-            print("4: Back to search")
-            print("5: Main Menu")
 
             choice = get_menu_choice("Choose an option: ", choices)
 
             match choice:
                 case "1":
-                    page = choices["1"]()
+                    if offset == 0:
+                        print("No previous page")
+                        continue
                 case "2":
-                    page = choices["2"]()
+                    if len(search_users(query , offset + 5)) == 0:
+                        print("No next page")
+                        continue
                 case "3":
                     while True:
-                        try:
-                            selection = int(input("Enter the user number or '0' to go back: "))
-                            if selection == 0:
-                                break
-                            if 1 <= selection <= len(current_results):
-                                selected_user = current_results[selection - 1]
-                                return "view_user", user, selected_user
-                            else:
-                                print("Invalid selection. Please try again.")
-                        except ValueError:
-                            print("Invalid input. Please enter a number.")
+                        selection = input("Enter the user number or '0' to go back: ")
+                        if selection == "0":
+                            break
+                        if selection in [chr(x + 49) for x in range(len(matches))]:
+                            return "view_user", user, matches[int(selection) - 1]
+                        else:
+                            print("Invalid selection. Please try again.")
                 case "4":
-                    break
+                    return "user_search", user, None
                 case "5":
-                    return "main_menu", user
-                case _:
-                    print("Invalid choice. Please try again.")
+                    return "main_menu", user, None
 
 
 def list_followers(user):
