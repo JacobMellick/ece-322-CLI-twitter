@@ -27,7 +27,7 @@ def user_search(user):
                 continue
 
         if response == "2":
-            return "main_menu", user
+            return "main_menu", user, None
         
         offset = 0
         prev_offset = -1
