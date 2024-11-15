@@ -39,14 +39,14 @@ def tweet_search(user):
             for i, tweet in enumerate(tweet_results):
                 print(f"TWEET {i+1}: ")
                 tweet.display_short()
-            offset == previous_offset
+            previous_offset = offset
 
         
         choices = {
             "1": "see newer tweets",
             "2": "see older tweets",
             "3": "select tweet",
-            "4": "so back to search",
+            "4": "go back to search",
             "5": "go back to the main menu" 
             }
         
@@ -64,15 +64,15 @@ def tweet_search(user):
                     offset += 5
             case "3":
                 while True:
-                    tweet_id = input("Please enter the tweet number that you would like to view: ")
+                    tweet_index = input("Please enter the tweet number that you would like to view: ")
                     
-                    if tweet_id in [chr(x + 49) for x in range(len(tweet_results))]:
-                        return "view_tweet", user, tweet 
+                    if tweet_index in [chr(x + 49) for x in range(len(tweet_results))]:
+                        return "view_tweet", user, tweet_results[int(tweet_index) - 1] 
                     else:
                         print("Invalid response. Try again")
-            case "3":
-                return "tweet_search", user, None
             case "4":
+                return "tweet_search", user, None
+            case "5":
                 return "main_menu", user, None
 
 
@@ -134,35 +134,33 @@ def compose_tweet(user, reply_to=None):
     hashtags_valid = True
     for word in tweet_words:
         if word[0] == '#':
-            if word[0] in hashtags_list:
+            if word in hashtags_list:
                 hashtags_valid = False
             else:
                 hashtags_list.append(word)
+
     if hashtags_valid == True:
         while True:
-            user_input = input("Confirm you wish to post tweet:\n1 for Yes\n2 for No\n> ")
-            
-            # Check if the input is blank
-            if not user_input.strip():
-                print("Input can't be blank. Please try again.")
-                continue
+            choices = {
+                "1": "post tweet",
+                "2": "discard tweet"
+            }
+
+            user_input = get_menu_choice("Confirm you wish to post tweet.", choices)
             
             # Check if input is valid
             if user_input == '1':
-                print("Tweet confirmed for posting.")
-                compose(user, tweet_text, reply_to)
-                while True:
-                    user_navigation = input("Would you like to post another tweet? \n1 for Yes\n2 for No\n")
-                    if not user_input.strip():
-                        print("Input can't be blank. Please try again.")
-                        continue
-
-
-            elif user_input == '2':
-                print("Tweet canceled.")
-                break
+                if compose(user.get_id(), tweet_text, reply_to.get_id() if reply_to else None):
+                    print("Tweet posted")
+                    input("Press enter to continue")
             else:
-                print("Invalid input. Please enter 1 for Yes or 2 for No.")
+                print("Tweet discarded")
+                input("Press enter to continue to main menu")
+            
+            return "main_menu", user
+
+                
     else:
         print("Invalid tweet, you cannot use repeated hashtags.")
+        return "compose_tweet", user
 
