@@ -129,15 +129,18 @@ def compose_tweet(user, reply_to=None):
     reply_to = the tweet the user is replying to (default is none, indicating that the user is not replying to any tweet)
     '''
     tweet_text = input("\nEnter tweet text: ")
+    if len(tweet_text) == 0:
+        print("Tweet cannot be blank. Try again")
+        return "compose_tweet", user
     tweet_words = tweet_text.split()
     hashtags_list = []
     hashtags_valid = True
     for word in tweet_words:
         if word[0] == '#':
-            if word in hashtags_list:
+            if word.lower() in hashtags_list or len(word) == 1:
                 hashtags_valid = False
             else:
-                hashtags_list.append(word)
+                hashtags_list.append(word.lower())
 
     if hashtags_valid == True:
         while True:
@@ -161,6 +164,6 @@ def compose_tweet(user, reply_to=None):
 
                 
     else:
-        print("Invalid tweet, you cannot use repeated hashtags.")
+        print("Invalid hashtags.")
         return "compose_tweet", user
 
