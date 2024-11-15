@@ -11,7 +11,7 @@ def compose(usr, text, reply_to=None):
     usr = user posting tweet
     text = tweet text
     reply_to = tweet ID of tweet user is responding to (Default is None)
-    Output: Confirmation that tweet has been posted (True is fine, can also throw an error)
+    Output: Confirmation that tweet has been posted
     '''
     try:
        conn = sqlite3.connect(sys.argv[1])
@@ -19,15 +19,12 @@ def compose(usr, text, reply_to=None):
 
        # Enable foreign key constraints
        conn.execute("PRAGMA foreign_keys = ON;")
-
-
        cursor = conn.cursor()
 
 
        # Generate tweet ID
        cursor.execute("SELECT MAX(tid) FROM tweets")
        tweet_id = cursor.fetchone()[0]
-
 
        if tweet_id is None:
            tweet_id = 1
@@ -36,10 +33,12 @@ def compose(usr, text, reply_to=None):
 
 
        cursor.execute("INSERT INTO tweets (tid, writer_id, text, tdate, ttime, replyto_tid) VALUES (?, ?, ?, ?, ?, ?)",
-       (tweet_id, usr, text, datetime.today(), datetime.strftime(), reply_to)
+       (tweet_id, usr, text, datetime.today().date(), datetime.now().strftime("%H:%M:%S"), reply_to)
        )
-       print("Tweet has been posted")
 
+       conn.commit()
+
+       return True
 
     except sqlite3.Error as e:
        print(f"Database error: {e}")
@@ -68,16 +67,21 @@ def retweet(usr, tid, writer_id):
 
        # Enable foreign key constraints
        conn.execute("PRAGMA foreign_keys = ON;")
-
        cursor = conn.cursor()
 
        cursor.execute("INSERT INTO retweets (tid, retweeter_id, writer_id, spam, rdate) values (?, ?, ?, ?, ?)", (tid, usr, writer_id, 0, datetime.today().date()))
 
        conn.commit()
+
+       return True
+
+    except sqlite3.IntegrityError:
+        # IntegrityError is raised for duplicate retweets
+        raise CustomError(400, "Duplicate retweet not allowed")
+    
     except sqlite3.Error as e:
-       raise CustomError(500, "Tweet already retweeted")
-
-
+        print(f"Database error: {e}")
+        raise CustomError(500, "Internal database error")
 
     finally:
        # Ensure the connection is closed after the operation
