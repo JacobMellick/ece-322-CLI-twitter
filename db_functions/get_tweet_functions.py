@@ -261,6 +261,8 @@ def search_tweets(hashtags, keywords, offset):
     For keyword searches, the keyword must appear in the tweet text
     Output: List of Tweets
     '''
+    tweets = []
+
     try:
         conn = sqlite3.connect(sys.argv[1])
         # Enable foreign key constraints
@@ -290,11 +292,10 @@ def search_tweets(hashtags, keywords, offset):
 
         # Execute the counting query to determine total relevant tweets
         cursor.execute(total_query, params)
-        total_count = cursor.fetchone()[0]
 
-        # Now fetch the relevant tweets with pagination
+        # Fetch the relevant tweets
         query = """
-            SELECT tweets.tid, tweets.text, tweets.tdate
+            SELECT tweets.tid
             FROM tweets
             LEFT JOIN hashtag_mentions ON tweets.tid = hashtag_mentions.tid
             WHERE
@@ -308,11 +309,15 @@ def search_tweets(hashtags, keywords, offset):
         query = query.format(conditions=conditions)
 
         # Fetch and return results based on offset
-        cursor.execute(query, params + [offset * 5])  # offset * 5 for pagination
+        cursor.execute(query, params + [offset]) 
         results = cursor.fetchall()
 
-        return results, total_count  # Return the tweet results and the total count of relevant tweets
+        for result in results:
+            tweet = get_tweet(result[0])
+            tweets.append(tweet)
 
+        return tweets
+            
     except sqlite3.Error as e:
         print(f"Database error: {e}")
         raise CustomError(500, "Internal database error")
