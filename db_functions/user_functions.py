@@ -198,6 +198,23 @@ def get_followers(usr):
         # Ensure the connection is closed after the operation
         if conn:
             conn.close()
+            
+
+def get_paginated_followers(usr, offset=0, limit=5):
+    '''
+    usr = user id of the user we want to get followers for
+    offset = the starting point for followers to retrieve (default is 0)
+    limit = the number of followers to retrieve at a time (default is 5)
+    Output: List of User objects
+    '''
+    # Get all followers
+    all_followers = get_followers(usr)
+
+    # Slice the list to get only the followers within the current offset and limit
+    paginated_followers = all_followers[offset:offset + limit]
+
+    return paginated_followers
+
 
 def get_num_tweets(usr):
     '''

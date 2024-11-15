@@ -1,4 +1,4 @@
-from db_functions.user_functions import get_user, follow_user, search_users
+from db_functions.user_functions import get_user, follow_user, search_users, get_followers, get_paginated_followers
 from db_functions.get_tweet_functions import get_recent_tweets
 from helper_fns.helperfns import get_menu_choice
 from exceptions.custom_exception import CustomError
@@ -78,7 +78,63 @@ def list_followers(user):
     '''
     user = User object containing the logged in user's name and id
     '''
-    pass
+
+    followers = get_followers(user)
+
+    if not followers:
+        print("You have zero followers.")
+        choices = {
+            "1": "return to main menu"
+        }
+
+        response = get_menu_choice("Enter an option to continue: ", choices)
+        if response == "1":
+            return "main_menu", user, None
+
+
+    previous_offset = -1
+    offset = 0  # Start with the first set of followers
+    while True:
+        if offset != previous_offset:
+            followers = get_paginated_followers(user, offset)
+            for i, flwer in enumerate(followers):
+                print(f"FOLLOWER {i+1}: ")
+                flwer.display_short()
+            previous_offset = offset
+
+        
+        choices = {
+            "1": "see top followers",
+            "2": "see bottom followers",
+            "3": "select follower",
+            "4": "go back to followers list",
+            "5": "go back to the main menu" 
+            }
+        
+        response = get_menu_choice("Enter an option to continue.", choices)
+        match response:
+            case "1":
+                if offset == 0:
+                    print("Already viewing top followers")
+                else:
+                    offset -= 5
+            case "2":
+                if len(get_paginated_followers(user, offset + 5)) == 0:
+                    print("No more followers to view")
+                else:
+                    offset += 5
+            case "3":
+                while True:
+                    follower_index = input("Please enter the follower number that you would like to view: ")
+                    
+                    if follower_index in [chr(x + 49) for x in range(len(followers))]:
+                        return "view_tweet", user, followers[int(follower_index) - 1] 
+                    else:
+                        print("Invalid response. Try again")
+            case "4":
+                return "list_followers", user, None
+            case "5":
+                return "main_menu", user, None
 
 
 def view_user(user, user2):
