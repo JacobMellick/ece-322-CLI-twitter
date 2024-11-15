@@ -295,13 +295,14 @@ def search_tweets(hashtags, keywords, offset):
 
         # Fetch the relevant tweets
         query = """
-            SELECT tweets.tid
+            SELECT tweets.tid,
+            tweets.tdate || ' ' || tweets.ttime AS datetime
             FROM tweets
             LEFT JOIN hashtag_mentions ON tweets.tid = hashtag_mentions.tid
             WHERE
                 ({conditions})
             GROUP BY tweets.tid
-            ORDER BY tweets.tdate DESC
+            ORDER BY datetime DESC
             LIMIT 5 OFFSET ?
         """
 
