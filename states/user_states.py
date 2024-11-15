@@ -63,7 +63,7 @@ def user_search(user):
                         offset += 5
                 case "3":
                     while True:
-                        selection = input("Enter the user number or '0' to go back: ")
+                        selection = input("\nEnter the user number or '0' to go back: ")
                         if selection == "0":
                             break
                         if selection in [chr(x + 49) for x in range(len(matches))]:
@@ -164,10 +164,10 @@ def view_user(user, user2):
         if not recent_tweets:
             print("No tweets to display")
             choices = {
-                "1": "Follow User",
-                "2": "Return to Main Menu",
+                "1" : "follow user",
+                "2" : "return to main menu",
             }
-            response = get_menu_choice("Enter an option to continue: ", choices)
+            response = get_menu_choice("\nEnter an option to continue: ", choices)
 
             if response == "1":
                 try:
@@ -187,30 +187,30 @@ def view_user(user, user2):
                 previous_offset = offset
             
             choices = {
-                "1": "See newer tweets",
-                "2": "See older tweets",
-                "3": "Follow user",
-                "4": "Return to main menu"
+                "1": "see newer tweets",
+                "2": "see older tweets",
+                "3": "follow user",
+                "4": "return to main menu"
             }
 
-            response = get_menu_choice("Enter an option to continue: ", choices)
+            response = get_menu_choice("\nEnter an option to continue: ", choices)
 
             match response:
                 case "1":
                     if offset == 0:
-                        print("No newer tweets")
+                        print("\nNo newer tweets")
                     else:
                         offset -= 3
                 case "2":
                     # Check if there are more tweets before adjusting offset
                     if len(get_recent_tweets(user2.get_id(), offset + 3)) == 0:
-                        print("No older tweets")
+                        print("\nNo older tweets")
                     else:
                         offset += 3
                 case "3":
                     try:
                         follow_user(user.get_id(), user2.get_id())
-                        print("User followed")
+                        print("\nUser followed")
                     except CustomError as e:
                         print(e)  # Display message if already following
                 case "4":
