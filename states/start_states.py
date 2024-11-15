@@ -1,6 +1,7 @@
 from db_functions.user_functions import auth_user, create_user
 from exceptions.custom_exception import CustomError
 import getpass
+from helper_fns.helperfns import get_menu_choice
 
 def start():
     '''
@@ -8,19 +9,15 @@ def start():
     '''
 
     print("\nWelcome to Twitter!")
-    valid_response = False
-    response = None
-    while not valid_response:
-        print("Enter 1 to Login")
-        print("Enter 2 to Sign Up")
-        print("Enter 3 to exit application")
-        response = input()
-
-        match response:
-            case "1" | "2" | "3":
-                valid_response = True
-            case _:
-                print("Invalid Response. Try again.\n")
+    
+    choices = {
+        "1": "Login",
+        "2": "Sign Up",
+        "3": "exit application"
+    }
+    
+    response = get_menu_choice("Enter an option to continue", choices)
+    
 
     match response:
         case "1":
