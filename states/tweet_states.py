@@ -1,6 +1,7 @@
 from db_functions.get_tweet_functions import get_tweet, search_tweets
 from db_functions.create_tweet_functions import retweet, compose
 from helper_fns.helperfns import get_menu_choice
+from exceptions.custom_exception import CustomError
 
 def tweet_search(user):
     '''
@@ -48,7 +49,7 @@ def tweet_search(user):
                     tweet = get_tweet(tweet_id)  # Fetch the full tweet object
                     return "view_tweet", user, tweet 
                 case "3":
-                    return "tweet_search", user
+                    return "tweet_search", user, None
                 case "4":
                     return "main_menu", user, None
 
@@ -66,12 +67,9 @@ def tweet_search(user):
                     tweet = get_tweet(tweet_id)  # Fetch the full tweet object
                     return "view_tweet", user, tweet 
                 case "2":
-                    return "tweet_search", user
+                    return "tweet_search", user, None
                 case "3":
                     return "main_menu", user, None
-
-
-
 
 
 def view_tweet(user, tweet):
@@ -95,11 +93,11 @@ def view_tweet(user, tweet):
     match response:
         case "1":
             try:
-                retweet(user.get_id(), tweet.get_id())
-                print("Tweet Retweeted")
-            except:
-                print("Retweet failed")
-            
+                retweet(user.get_id(), tweet.get_id(), tweet.get_writer_id())
+                print("Tweet Retweeted\n")
+            except CustomError as e:
+                print("You've already retweeted this tweet!\n")
+
             choices = {
             "1": "Reply to this Tweet",
             "2": "Return to the Main Menu"
@@ -157,9 +155,4 @@ def compose_tweet(user, reply_to=None):
                 print("Invalid input. Please enter 1 for Yes or 2 for No.")
     else:
         print("Invalid tweet, you cannot use repeated hashtags.")
-
-
-
-
-    pass
 

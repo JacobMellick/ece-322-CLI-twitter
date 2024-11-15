@@ -36,7 +36,7 @@ def compose(usr, text, reply_to=None):
 
 
        cursor.execute("INSERT INTO tweets (tid, writer_id, text, tdate, ttime, replyto_tid) VALUES (?, ?, ?, ?, ?, ?)",
-       (tweet_id, usr, text, datetime.today(), datetime.strftime, reply_to)
+       (tweet_id, usr, text, datetime.today(), datetime.strftime(), reply_to)
        )
        print("Tweet has been posted")
 
@@ -53,10 +53,34 @@ def compose(usr, text, reply_to=None):
 
 
 
-def retweet(usr, tid):
+def retweet(usr, tid, writer_id):
     '''
-    usrr = usr id of user retweeting
+    usr = usr id of user retweeting
     tid = tweet id of tweet user is retweeting
-    Output: confirmation that tweet has been posted (True is fine, can also throw an error)
+    writer_id = id of original tweet writer
+    Output: confirmation that tweet has been posted
     '''
-    pass
+
+    try:
+       # Connect to the database
+       conn = sqlite3.connect(sys.argv[1])
+
+
+       # Enable foreign key constraints
+       conn.execute("PRAGMA foreign_keys = ON;")
+
+       cursor = conn.cursor()
+
+       cursor.execute("INSERT INTO retweets (tid, retweeter_id, writer_id, spam, rdate) values (?, ?, ?, ?, ?)", (tid, usr, writer_id, 0, datetime.today().date()))
+
+       conn.commit()
+    except sqlite3.Error as e:
+       raise CustomError(500, "Tweet already retweeted")
+
+
+
+    finally:
+       # Ensure the connection is closed after the operation
+       if conn:
+           conn.close()
+
