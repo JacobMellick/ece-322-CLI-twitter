@@ -122,7 +122,7 @@ def sign_up():
             print("Database Error")
     
     if user:
-        print("Your user id is: ", user.get_id())
+        print(f"\nYour user id is: {user.get_id()}")
         input("Press Enter to sign in")
         return "login"
     else:
