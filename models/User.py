@@ -28,7 +28,7 @@ class User():
     
     def display_short(self):
         '''
-        Prints user's name and ID
+        returns user's name and ID
         '''
 
-        print(f"Name: {self.__name} | ID: @{self.__uid}")
+        return f"Name: {self.__name} | ID: @{self.__uid}"
