@@ -182,7 +182,8 @@ def get_home_tweets(usr, offset):
                     t.tdate || ' ' || t.ttime AS datetime,
                     0 AS is_retweet,
                     NULL AS retweeter_id,
-                    NULL AS retweeter_name
+                    NULL AS retweeter_name,
+                    NULL AS retweet_tweet_time
                 FROM tweets t
                 JOIN users u ON t.writer_id = u.usr
                 WHERE t.writer_id IN ({placeholders})
@@ -197,7 +198,8 @@ def get_home_tweets(usr, offset):
                     rt.rdate AS datetime,
                     1 AS is_retweet,
                     rt.retweeter_id,
-                    u2.name AS retweeter_name
+                    u2.name AS retweeter_name,
+                    t.tdate || ' ' || t.ttime AS retweet_tweet_time
                 FROM retweets rt
                 JOIN tweets t on rt.tid = t.tid
                 JOIN users u1 on t.writer_id = u1.usr
@@ -217,10 +219,11 @@ def get_home_tweets(usr, offset):
             writer_id = row[1]
             writer_name = row[2]
             text = row[3]
-            date = row[4]
+            date = row[4] if row[5] == 0 else row[8]
             is_retweet = False
             retweeter_id = row[6]
-            retweeter_name = row[7] 
+            retweeter_name = row[7]
+            retweet_date =  row[4] if row[5] == 1 else row[8]
             
             if row[5] == 1:
                 is_retweet = True
@@ -233,7 +236,8 @@ def get_home_tweets(usr, offset):
                 date=date,
                 is_retweet=is_retweet,
                 retweeter_id=retweeter_id,
-                retweeter_name=retweeter_name
+                retweeter_name=retweeter_name,
+                retweet_date=retweet_date
             )
             tweets.append(tweet)
 

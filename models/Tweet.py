@@ -1,5 +1,5 @@
 class Tweet():
-    def __init__(self, tid, writer_id, writer_name, text, date, num_replies=0, num_retweets=0, is_retweet=False, retweeter_id=None, retweeter_name=None):
+    def __init__(self, tid, writer_id, writer_name, text, date, num_replies=0, num_retweets=0, is_retweet=False, retweeter_id=None, retweeter_name=None, retweet_date=None):
         self.__tid = tid                  # The id of the tweet
         self.__writer_id = writer_id            # The UID of the tweet's author
         self.__writer_name = writer_name         # The display name of the tweet's author
@@ -11,6 +11,7 @@ class Tweet():
         self.__is_retweet = is_retweet
         self.__retweeter_id=retweeter_id
         self.__retweeter_name=retweeter_name
+        self.__retweet_date=retweet_date
 
     def get_id(self):
         return self.__tid
@@ -39,7 +40,7 @@ class Tweet():
         '''
         print("\n------")
         if self.__is_retweet:
-            print(f"{self.__retweeter_name} (@{self.__retweeter_id}) retweeted:\n")
+            print(f"{self.__retweeter_name} (@{self.__retweeter_id}) retweeted on {self.__retweet_date}:\n")
         print(f"{self.__writer_name} | @{self.__writer_id}")
         print(f"Posted: {self.__date}")
         print()
