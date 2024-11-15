@@ -7,7 +7,7 @@ def main_menu(user):
     response = None
 
     while not valid_response:
-        print("Main Menu")
+        print("\nMain Menu")
         print("1. Home")
         print("2. Tweet Search")
         print("3. Compose Tweet")
@@ -51,7 +51,7 @@ def home(user):
     Returns:
     - The next state.
     """
-    print(f"Welcome, {user.get_name()}!")
+    print(f"\nWelcome, {user.get_name()}!")
 
     offset = 0
     previous_offset = -1 
@@ -81,7 +81,7 @@ def home(user):
         else:
             # Only display tweets if offset has changed
             if offset != previous_offset:
-                print("\nRecent Tweets from Followers:\n")
+                print("\nRecent Tweets from Followers:")
                 for tweet in tweets:
                     tweet.display_short()
 
