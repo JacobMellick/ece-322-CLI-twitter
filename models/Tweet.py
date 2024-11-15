@@ -15,6 +15,9 @@ class Tweet():
     def get_id(self):
         return self.__tid
     
+    def get_writer_id(self):
+        return self.__writer_id
+    
     def display_long(self):
         '''
         Display the formatted tweet with stats
