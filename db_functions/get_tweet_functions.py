@@ -253,13 +253,11 @@ def get_home_tweets(usr, offset):
         if conn:
             conn.close()
 
-
 def search_tweets(hashtags, keywords, offset):
     '''
     hashtags = list of hashtags to search (Can be empty)
     keywords = list of keywords to search (Can be empty)
-    offset = offset value (If offset is 0, return top five most recent, if offset is 1, return the 6th to 10th most recent,
-    if offset is 2, return the 11th to 15th most recent, etc)
+    offset = offset value
     Return maximum five Tweet objects containing a given hashtag or keyword, sorted in descending order
     For hashtag searches, the word must be mentioned by the tweet in the hashtag_mentions table
     For keyword searches, the keyword must appear in the tweet text
@@ -273,59 +271,72 @@ def search_tweets(hashtags, keywords, offset):
         conn.execute("PRAGMA foreign_keys = ON;")
         cursor = conn.cursor()
 
-        # Build the base query to count total relevant tweets
-        base_query = """
-            SELECT COUNT(DISTINCT tweets.tid)
-            FROM tweets
-            LEFT JOIN hashtag_mentions ON tweets.tid = hashtag_mentions.tid
-            WHERE
-                ({conditions})
-        """
+        # Build combined conditions for keywords
+        keyword_conditions = " OR ".join(
+            [
+                f"(LOWER(tweets.text) LIKE ? OR LOWER(tweets.text) LIKE ? OR LOWER(tweets.text) LIKE ?)"
+                for _ in keywords
+            ]
+        )
 
-        # Build combined conditions for both text and hashtags
-        conditions = " OR ".join(
-            [f"LOWER(tweets.text) LIKE ?" for _ in keywords] +
+        # Build combined conditions for hashtags
+        hashtag_conditions = " OR ".join(
             [f"LOWER(hashtag_mentions.term) = ?" for _ in hashtags]
         )
 
-        # Integrate conditions into the base query for counting
-        total_query = base_query.format(conditions=conditions)
+        # Combine conditions
+        if keywords and hashtags:
+            conditions = f"({keyword_conditions}) OR ({hashtag_conditions})"
+        elif keywords:
+            conditions = f"({keyword_conditions})"
+        elif hashtags:
+            conditions = f"({hashtag_conditions})"
+        else:
+            # No keywords or hashtags provided
+            return []
 
-        # Prepare parameters for counting
-        params = [f"%{kw}%" for kw in keywords] + hashtags
-
-        # Execute the counting query to determine total relevant tweets
-        cursor.execute(total_query, params)
-
-        # Fetch the relevant tweets
-        query = """
-            SELECT tweets.tid,
-            tweets.tdate || ' ' || tweets.ttime AS datetime
+        # SQL query to fetch tweets
+        query = f"""
+            SELECT tweets.tid, tweets.text,
+                   tweets.tdate || ' ' || tweets.ttime AS datetime
             FROM tweets
             LEFT JOIN hashtag_mentions ON tweets.tid = hashtag_mentions.tid
-            WHERE
-                ({conditions})
+            WHERE {conditions}
             GROUP BY tweets.tid
             ORDER BY datetime DESC
             LIMIT 5 OFFSET ?
         """
 
-        # Integrate conditions directly into the tweet query
-        query = query.format(conditions=conditions)
+        # Prepare parameters
+        keyword_params = []
+        for kw in keywords:
+            keyword_params.extend([
+                f"{kw} %",  # Start of text
+                f"% {kw} %",  # Surrounded by spaces
+                f"% {kw}"  # End of text
+            ])
+        hashtag_params = hashtags
+        params = keyword_params + hashtag_params + [offset]
 
-        # Fetch and return results based on offset
-        cursor.execute(query, params + [offset]) 
+        # Execute the query
+        cursor.execute(query, params)
         results = cursor.fetchall()
 
+        # Fetch results as Tweet objects
         for result in results:
             tweet = get_tweet(result[0])
             tweets.append(tweet)
 
         return tweets
-            
+
     except sqlite3.Error as e:
         print(f"Database error: {e}")
         raise CustomError(500, "Internal database error")
+
+    finally:
+        # Ensure the connection is closed after the operation
+        if conn:
+            conn.close()
 
 
 def get_num_replies(tid):
