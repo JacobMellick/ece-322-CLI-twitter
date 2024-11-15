@@ -3,6 +3,11 @@ from helper_fns.helperfns import get_menu_choice
 
 
 def main_menu(user):
+    '''
+    Direct user to application endpoints
+    '''
+    
+    # get menu selection
     valid_response = False
     response = None
 
@@ -20,7 +25,8 @@ def main_menu(user):
                 valid_response = True
             case _:
                 print("Invalid Response. Try again.\n")
-
+    
+    # route user to correct menu option
     match response:
         case "1":
             print("Navigating to Home")
@@ -49,18 +55,21 @@ def home(user):
     - user: The current logged-in user object.
 
     Returns:
-    - The next state.
+    - The next state, user
     """
     print(f"\nWelcome, {user.get_name()}!")
 
+    # Initialize variables to keep track of page
     offset = 0
-    previous_offset = -1 
+    previous_offset = -1 # to prevent redundant queries
     tweets = []
 
     while True:
+        # get tweets only if offset has changed
         if offset != previous_offset:
             tweets = get_home_tweets(user.get_id(), offset)
-
+        
+        # handle cases where there are no tweets to display
         if not tweets:
             if offset == 0:
                 print("No tweets to display.")
@@ -83,11 +92,12 @@ def home(user):
             if offset != previous_offset:
                 print("\nRecent Tweets from Followers:")
                 for tweet in tweets:
-                    tweet.display_short()
+                    tweet.display_short() # display each tweet in short form
 
-                
+                # update offset
                 previous_offset = offset
-
+            
+            # offer options when tweets are available
             choices = {
                 "1": "View newer tweets",
                 "2": "View older tweets",
@@ -97,14 +107,19 @@ def home(user):
 
             if response == "1":
                 if offset > 0:
+                    # move to newer tweets
                     offset -= 5
                 else:
+                    # move to older tweets
                     print("No newer tweets.\n")
                     continue
             elif response == "2":
+                # Check if there are older tweets to fetch
                 if len(get_home_tweets(user.get_id(), offset + 5)) == 0:
                     print("No older tweets\n")
                 else:
+                    # move to older tweets
                     offset += 5
             elif response == "3":
+                # exit to main menu
                 return "main_menu", user
