@@ -78,8 +78,8 @@ def list_followers(user):
     '''
     user = User object containing the logged in user's name and id
     '''
-
-    followers = get_followers(user)
+    print()
+    followers = get_followers(user.get_id())
 
     if not followers:
         print("You have zero followers.")
@@ -96,10 +96,10 @@ def list_followers(user):
     offset = 0  # Start with the first set of followers
     while True:
         if offset != previous_offset:
-            followers = get_paginated_followers(user, offset)
+            followers = get_paginated_followers(user.get_id(), offset)
             for i, flwer in enumerate(followers):
-                print(f"FOLLOWER {i+1}: ")
-                flwer.display_short()
+                print(f"FOLLOWER {i+1}: {flwer.display_short()}")
+                print()
             previous_offset = offset
 
         
@@ -119,7 +119,7 @@ def list_followers(user):
                 else:
                     offset -= 5
             case "2":
-                if len(get_paginated_followers(user, offset + 5)) == 0:
+                if len(get_paginated_followers(user.get_id(), offset + 5)) == 0:
                     print("No more followers to view")
                 else:
                     offset += 5
@@ -128,7 +128,7 @@ def list_followers(user):
                     follower_index = input("Please enter the follower number that you would like to view: ")
                     
                     if follower_index in [chr(x + 49) for x in range(len(followers))]:
-                        return "view_tweet", user, followers[int(follower_index) - 1] 
+                        return "view_user", user, followers[int(follower_index) - 1] 
                     else:
                         print("Invalid response. Try again")
             case "4":
