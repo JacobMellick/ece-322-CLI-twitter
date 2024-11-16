@@ -29,6 +29,7 @@ class User():
     def display_short(self):
         '''
         returns user's name and ID
+        Not a print so can be used in f string
         '''
 
         return f"Name: {self.__name} | ID: @{self.__uid}"

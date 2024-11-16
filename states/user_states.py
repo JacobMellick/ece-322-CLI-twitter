@@ -8,6 +8,7 @@ def user_search(user):
     user = User object containing the logged in user's name and id
     '''
     while True:
+        # present main menu
         choices = {
             "1" : "search for user",
             "2" : "return to main menu"
@@ -15,11 +16,13 @@ def user_search(user):
         response = get_menu_choice("\nEnter an option to continue: ", choices)
         
         if response == "1":
+            # get query
             query = input("\nEnter a search keyword (alphanumeric): ").strip()
             if not query or not query.isalnum():
                 print("Invalid input. Please enter a single alphanumeric word.")
                 continue
             
+            # search for users matching query
             matches = search_users(query, 0)
             
             if not matches:
@@ -29,17 +32,19 @@ def user_search(user):
         if response == "2":
             return "main_menu", user, None
         
+        # handle pagination of search results
         offset = 0
         prev_offset = -1
         while True:
             matches = search_users(query, offset)
 
+            # display users only if the offset has changed
             if prev_offset != offset:
                 for val, match in enumerate(matches):
                     print(f"{val+1}. {match.display_short()}")
                 prev_offset = offset
 
-            
+            # provide options for interacting w search results
             choices = {
                 "1" : "go to previous page",
                 "2" : "go to next page",
@@ -50,18 +55,22 @@ def user_search(user):
 
             choice = get_menu_choice("\nChoose an option: ", choices)
 
+            # handle user input for pagination or selection
             match choice:
                 case "1":
                     if offset == 0:
+                        # already at first page
                         print("No previous page")
                     else:
                         offset -= 5
                 case "2":
+                    # check to see if there is a next page
                     if len(search_users(query , offset + 5)) == 0:
                         print("No next page")
                     else:
                         offset += 5
                 case "3":
+                    # select a user
                     while True:
                         selection = input("\nEnter the user number or '0' to go back: ")
                         if selection == "0":
@@ -83,6 +92,7 @@ def list_followers(user):
     print()
     followers = get_followers(user.get_id())
 
+    # handle case where there are no follers
     if not followers:
         print("You have zero followers.")
         choices = {
@@ -93,7 +103,7 @@ def list_followers(user):
         if response == "1":
             return "main_menu", user, None
 
-
+    # handle pagination
     previous_offset = -1
     offset = 0  # Start with the first set of followers
     while True:
@@ -104,7 +114,7 @@ def list_followers(user):
                 print()
             previous_offset = offset
 
-        
+        # provide options for interacting w followers
         choices = {
             "1": "see top followers",
             "2": "see bottom followers",
@@ -114,6 +124,7 @@ def list_followers(user):
             }
         
         response = get_menu_choice("Enter an option to continue.", choices)
+        # handle input
         match response:
             case "1":
                 if offset == 0:
@@ -121,11 +132,13 @@ def list_followers(user):
                 else:
                     offset -= 5
             case "2":
+                # if no next page, do not go on
                 if len(get_paginated_followers(user.get_id(), offset + 5)) == 0:
                     print("No more followers to view")
                 else:
                     offset += 5
             case "3":
+                # select user
                 while True:
                     follower_index = input("Please enter the follower number that you would like to view: ")
                     
