@@ -13,9 +13,9 @@ Group member names and ccids (3-4 members)
 
 Each state function (e.g. Start, Login, etc.) has corresponding db_functions used to query the database. To know which database functions correspond to which tasks (and thus which group member wrote those db functions), check the Cmput291MP1.drawio.png file in the root folder of the repo.
 
-Jacob: Start, Login, Sign Up, View Tweet, general setup/design, testing
-Alyssa: Home, Main Menu, User Search, half of design doc, testing
-Grace: List followers, View User, Compose Tweet, other half of design doc, testing
+Jacob: Start, Login, Sign Up, View Tweet, setup/design, testing (approx 20 hours) — 36%
+Alyssa: Home, Main Menu, User Search, half of design doc, testing (approx 10 hours) — 32%
+Grace: List followers, View User, Compose Tweet, other half of design doc, testing (approx 10 hours) — 32%
 
 # Code execution guide
 
