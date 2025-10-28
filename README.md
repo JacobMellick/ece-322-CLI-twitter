@@ -26,7 +26,7 @@ Move your db file into the root folder.
 Run the code with the command
 
 ```bash
-python3.11 main.py <database-file-name>
+python3.11 main.py prj-sample.db
 ```
 
 # Names of anyone you have collaborated with (as much as it is allowed within the course policy) or a line saying that you did not collaborate with anyone else.
